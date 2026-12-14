@@ -21,8 +21,8 @@
 --line:light-dark(#ece4e6,#2c1f23);--card:light-dark(#f7f2f3,#1d1215);
 --red:#8c1028;--redk:light-dark(#8c1028,#e0526b);--star:#f2b705;--on:#fff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}html{background:var(--red)}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--star);outline-offset:2px}
@@ -39,7 +39,7 @@ h1 small{display:block;font-size:12px;font-weight:400;opacity:.8;letter-spacing:
 nav.tabs{display:flex;max-width:900px;margin:10px auto 0}
 nav.tabs button{flex:1;background:none;border:0;color:var(--on);opacity:.7;padding:10px 4px 12px;font-weight:700;border-bottom:3px solid transparent;min-height:44px}
 nav.tabs button[aria-selected=true]{opacity:1;border-color:var(--star)}
-main{max-width:900px;margin:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:900px;margin:auto;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);min-height:100vh;box-sizing:border-box;padding:14px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
 .bar{display:flex;gap:8px;margin-bottom:14px}
 .bar input{flex:1}
 input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
@@ -96,6 +96,7 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:92vh;margin:auto
 @media(min-width:600px){dialog{margin:auto;border-radius:18px}}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+#dAdd{height:92vh;height:92dvh}#sRes{transition:opacity .15s}#sRes.busy{opacity:.5}
 .sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
 .sh h3{flex:1;margin:0;font-size:20px;line-height:1.25}
 .x{background:var(--card);border:0;border-radius:50%;width:40px;height:40px;font-size:20px;flex:none}
@@ -160,6 +161,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   </nav>
 </header>
 <main id="main">
+  <div class="card" id="bakCard" hidden><h2>バックアップしましょう</h2><p class="note" id="bakMsg"></p><div class="acts"><button class="btn" id="bakGo">今すぐ保存</button><button class="btn ghost" id="bakLater">あとで</button></div></div>
   <div class="card" id="onboard" hidden>
     <h2>はじめに：TMDBのAPIキーを入れてください</h2>
     <p class="note">作品の検索とポスター表示に使います。キーはこのスマホの中だけに保存され、外部にはTMDBへの問い合わせ以外で送られません。TMDBにログインして「設定 → API」で確認できます。</p>
@@ -174,8 +176,8 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   <section id="v-clip" hidden><div class="grid" id="gClip"></div></section>
   <section id="v-log" hidden><div id="lLog"></div></section>
   <section id="v-stats" hidden>
-    <div class="kpi" id="kpi"></div>
-    <h2>何度も観た作品</h2><div class="bars" id="bTop"></div>
+    <div class="chip" id="sYear" style="margin-bottom:14px"></div><div class="kpi" id="kpi"></div>
+    <h2 id="hTop">何度も観た作品</h2><div class="bars" id="bTop"></div>
     <h2 id="hMon">月別の鑑賞数</h2><div class="bars" id="bMon"></div>
     <h2>よく行く映画館</h2><div class="bars" id="bTh"></div>
     <h2>よく使う配信サービス</h2><div class="bars" id="bSv"></div>
@@ -229,8 +231,15 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
   <h2>バックアップ</h2>
-  <p class="note">記録はこのスマホのブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどきファイルに保存してください。</p>
-  <div class="acts"><button class="btn ghost" id="bDl">ファイルに保存</button><button class="btn ghost" id="bCopy">コピー</button></div>
+  <p class="note">記録はこのスマホの中だけに保存されています。ホーム画面のアイコンを消すと記録も消えます。機種変更やもしもに備えて、ときどきバックアップしてください。「バックアップを保存」を押して「“ファイル”に保存」→「iCloud Drive」を選ぶと、機種変更後も読み込めます。</p><p class="note" id="bakLast"></p>
+  <div class="acts"><button class="btn" id="bDl">バックアップを保存</button><button class="btn ghost" id="bCopy">コピー</button></div>
+  <details class="pick" id="howRestore" style="margin-top:14px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">機種変更・アイコンを消したときの戻し方</span></summary><div class="pb" style="font-size:14px;line-height:1.7">
+    <p style="margin:0 0 6px"><b>前もってやっておくこと</b></p>
+    <ol style="margin:0 0 10px;padding-left:1.3em"><li>上の「バックアップを保存」を押し、「“ファイル”に保存」→「iCloud Drive」に保存する</li><li>記録を足したら、ときどき同じように保存する（新しいファイルほど新しい記録が入っています）</li></ol>
+    <p style="margin:0 0 6px"><b>新しいiPhoneや、アイコンを消したあとに戻す</b></p>
+    <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開く<br><span class="note">https://rocket-lumiere17.github.io/mitalog/</span></li><li>共有ボタン →「ホーム画面に追加」</li><li>ホーム画面のアイコンから開き、TMDBのAPIキーを入れる（キーはバックアップに入っていません）</li><li>歯車 →「読み込み」の「ファイルを選択」→ iCloud Driveのいちばん新しい <code>mitalog-backup-日付.json</code> を選ぶ</li><li>「読み込む」を押す。ポスターは自動で読み込み直されます</li></ol>
+    <p class="note" style="margin:0">同じiCloudアカウントでサインインしていれば、新しいiPhoneでもiCloud Driveのファイルが見えます。最後のバックアップより後の記録は戻りません。新しいiPhoneに移るまでは、古いiPhoneのアプリを消さないでください。</p>
+  </div></details>
   <h2>読み込み</h2>
   <p class="note">バックアップのファイルかテキストを読み込みます。同じ作品は新しい方で上書きし、新しい作品は追加します。以前のリールノート（Claude版）でコピーしたテキストもそのまま読み込めます。</p>
   <input type="file" id="impFile" accept=".json,application/json,text/plain">
@@ -245,7 +254,10 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PLACES=['映画館','配信','テレビ','DVD/BD','機内','その他'];
-const LS='reelNote.v1',LSK='reelNote.key',LSC='reelNote.cfg',DAY=864e5;
+const LS='reelNote.v1',LSK='reelNote.key',LSC='reelNote.cfg',LSB='reelNote.bak',DAY=864e5;
+let bak={};try{bak=JSON.parse(localStorage.getItem(LSB)||'{}')}catch(e){}
+const putBak=o=>{bak={...bak,...o};try{localStorage.setItem(LSB,JSON.stringify(bak))}catch(e){}};
+const touch=()=>putBak({chg:Date.now()});
 const dayStr=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const today=()=>dayStr(0);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -261,8 +273,8 @@ let view='seen',cur=null,editW=null,undo=null;
 // ---------- storage ----------
 function load(){try{movies=JSON.parse(localStorage.getItem(LS)||'{}').movies||{}}catch(e){movies={}}try{key=localStorage.getItem(LSK)||''}catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify({v:1,movies}))}catch(e){toast('保存できませんでした。ブラウザの容量や設定を確認してください')}}
-function put(m){m.updated=Date.now();movies[m.id]=m;save();render()}
-function del(id){delete movies[id];save();render()}
+function put(m){m.updated=Date.now();movies[m.id]=m;touch();save();render()}
+function del(id){delete movies[id];touch();save();render()}
 try{navigator.storage?.persist?.()}catch(e){}
 
 // ---------- TMDB ----------
@@ -347,7 +359,7 @@ function render(){
   const all=Object.values(movies),seen=all.filter(m=>m.watches?.length);
   const nW=seen.reduce((a,m)=>a+m.watches.length,0);
   $('#nWatch').textContent=nW;$('#nFilm').textContent=seen.length;
-  $('#onboard').hidden=!!key;
+  $('#onboard').hidden=!!key;bakState(nW);
   if(view==='seen')rSeen(seen);if(view==='clip')rClip(all);if(view==='log')rLog(seen);if(view==='stats')rStats(seen,nW);
   if(cur&&$('#dMovie').open){if(movies[cur])rMovie();else $('#dMovie').close()}
 }
@@ -372,18 +384,29 @@ function rLog(seen){
     h+=`<button class="row" data-id="${esc(m.id)}"><div class="d"><b>${d}</b><span>${dw}</span></div>${poster(m,'','w154')}<div class="t"><b>${esc(m.title)}</b><span>${n>1?`<span class="tag n">${n}回目</span>`:'<span class="tag">初鑑賞</span>'}${w.place?`<span class="tag">${esc(placeText(w))}</span>`:''}${w.score?stars(w.score)+' '+w.score.toFixed(1):''}</span></div></button>`}
   $('#lLog').innerHTML=h||'<div class="empty"><strong>履歴はまだありません</strong>鑑賞を記録すると、日付順にここへ並びます。</div>';
 }
-function rStats(seen,nW){
-  const y=new Date().getFullYear(),ev=seen.flatMap(m=>m.watches);
-  const thisY=ev.filter(w=>pd(w.date).y===y).length,re=seen.filter(m=>m.watches.length>1).length;
-  $('#kpi').innerHTML=[[nW,'総鑑賞回数'],[seen.length,'作品数'],[re,'2回以上観た作品'],[thisY,y+'年の鑑賞']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
-  const top=seen.filter(m=>m.watches.length>1).sort((a,b)=>b.watches.length-a.watches.length).slice(0,8),mx=top[0]?.watches.length||1;
-  $('#bTop').innerHTML=top.length?top.map(m=>`<div><span>${esc(m.title)}</span><i style="width:${m.watches.length/mx*100}%"></i><em>${m.watches.length}回</em></div>`).join(''):'<p class="note">同じ作品を2回以上記録するとここに並びます。</p>';
-  $('#hMon').textContent=y+'年 月別の鑑賞数';
-  const mc=Array.from({length:12},(_,i)=>ev.filter(w=>{const p=pd(w.date);return p.y===y&&p.m===i+1}).length),mm=Math.max(1,...mc);
-  $('#bMon').innerHTML=mc.map((c,i)=>`<div><span>${i+1}月</span><i style="width:${c/mm*100}%"></i><em>${c}</em></div>`).join('');
-  const bars=(place,el,none)=>{const c=new Map();ev.forEach(w=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)});const l=[...c].sort((a,b)=>b[1]-a[1]).slice(0,6),mx=l[0]?.[1]||1;$(el).innerHTML=l.length?l.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}回</em></div>`).join(''):`<p class="note">${none}</p>`};
-  bars('映画館','#bTh','映画館名を入れて記録するとここに並びます。');bars('配信','#bSv','配信サービスを選んで記録するとここに並びます。');
+let statY=new Date().getFullYear();
+function rStats(seen){
+  const nowY=new Date().getFullYear(),all=seen.flatMap(m=>m.watches.map(w=>({m,w})));
+  const years=[...new Set([nowY,...all.map(x=>pd(x.w.date).y).filter(Boolean)])].sort((a,b)=>b-a);
+  if(statY!=='all'&&!years.includes(statY))statY=nowY;
+  $('#sYear').innerHTML=[...years.map(y=>[y,y+'年']),['all','通算']].map(([v,l])=>`<button type="button" data-y="${v}" aria-pressed="${v===statY}">${l}</button>`).join('');
+  const inY=x=>statY==='all'||pd(x.w.date).y===statY,ev=all.filter(inY),lab=statY==='all'?'通算':statY+'年';
+  const per=new Map();ev.forEach(({m})=>per.set(m,(per.get(m)||0)+1));
+  const first=seen.filter(m=>{const d=m.watches.map(w=>w.date).filter(Boolean).sort()[0];return d&&(statY==='all'||pd(d).y===statY)}).length;
+  $('#kpi').innerHTML=[[ev.length,lab+'の鑑賞回数'],[per.size,'観た作品数'],[first,'初めて観た作品'],[[...per.values()].filter(n=>n>1).length,'2回以上観た作品']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const top=[...per].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=top[0]?.[1]||1;
+  $('#hTop').textContent=lab+' 何度も観た作品';
+  $('#bTop').innerHTML=top.length?top.map(([m,n])=>`<div><span>${esc(m.title)}</span><i style="width:${n/mx*100}%"></i><em>${n}回</em></div>`).join(''):`<p class="note">${statY==='all'?'同じ作品を2回以上記録するとここに並びます。':'この年に2回以上観た作品はまだありません。'}</p>`;
+  let rows;
+  if(statY==='all'){$('#hMon').textContent='年別の鑑賞数';const ys=years.slice().reverse();rows=ys.map(y=>[y+'年',all.filter(x=>pd(x.w.date).y===y).length])}
+  else{$('#hMon').textContent=statY+'年 月別の鑑賞数';rows=Array.from({length:12},(_,i)=>[(i+1)+'月',ev.filter(x=>pd(x.w.date).m===i+1).length])}
+  const mm=Math.max(1,...rows.map(r=>r[1]));
+  $('#bMon').innerHTML=rows.map(([k,c])=>`<div><span>${k}</span><i style="width:${c/mm*100}%"></i><em>${c}</em></div>`).join('');
+  const bars=(place,el,none)=>{const c=new Map();ev.forEach(({w})=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)});const l=[...c].sort((a,b)=>b[1]-a[1]).slice(0,6),mx=l[0]?.[1]||1;$(el).innerHTML=l.length?l.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}回</em></div>`).join(''):`<p class="note">${none}</p>`};
+  bars('映画館','#bTh',statY==='all'?'映画館名を入れて記録するとここに並びます。':'この年の映画館の記録はありません。');
+  bars('配信','#bSv',statY==='all'?'配信サービスを選んで記録するとここに並びます。':'この年の配信の記録はありません。');
 }
+$('#sYear').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;statY=b.dataset.y==='all'?'all':+b.dataset.y;render()});
 function rMovie(){
   const m=movies[cur];if(!m)return;const list=ws(m),a=avg(m);
   const meta=[m.year&&m.year+'年',m.director&&'監督 '+m.director,m.meta,m.genre].filter(Boolean).map(esc).join('<br>');
@@ -475,7 +498,7 @@ async function fillFromTmdb(id,refresh){
 // ---------- search ----------
 let sTimer=null,sSeq=0;const sCache=new Map();
 function localHits(q){const n=norm(q);return n?Object.values(movies).filter(m=>[m.title,m.orig,m.director].some(x=>norm(x).includes(n))):[]}
-function showRes(q,list,state){
+function showRes(q,list,state){$('#sRes').classList.remove('busy');
   const loc=localHits(q),have=new Set(loc.map(m=>m.tmdbId).filter(Boolean));
   show.last=(list||[]).filter(r=>!have.has(r.id));
   $('#sRes').innerHTML=loc.map(m=>`<button class="cand" data-id="${esc(m.id)}">${poster(m,'','w92')}<div><b>${esc(m.title)}</b><span>記録済み・${m.watches?.length||0}回鑑賞${m.year?' ・'+esc(m.year):''}</span></div></button>`).join('')
@@ -486,7 +509,7 @@ function show(){}
 async function search(q){
   q=q.trim();if(!q){$('#sRes').innerHTML='';return}
   const k=norm(q);if(sCache.has(k)){showRes(q,sCache.get(k),sCache.get(k).length?'':'none');return}
-  showRes(q,[],'wait');const my=++sSeq;
+  const R=$('#sRes');if(R.querySelector('.cand'))R.classList.add('busy');else showRes(q,[],'wait');const my=++sSeq;
   try{const r=await tmdbSearch(q);sCache.set(k,r);if(my!==sSeq)return;showRes(q,r,r.length?'':'none');if(!r.length)$('#mTitle').value=q}
   catch(e){if(my===sSeq){showRes(q,[],errMsg(e));$('#mTitle').value=q}}
 }
@@ -554,7 +577,23 @@ $('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filt
   b.disabled=true;let ok=0;
   for(const [i,id] of ids.entries()){b.textContent=`取得中… ${i+1}/${ids.length}`;try{if(await fillFromTmdb(id))ok++}catch(e){toast(errMsg(e));if(e.code==='badkey'||e.code==='nokey')break}await new Promise(r=>setTimeout(r,250))}
   b.disabled=false;b.textContent='足りない情報をまとめて取得';toast(`${ok}作品の情報を入れました`)};
-$('#bDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=`mitalog-backup-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+async function backup(){
+  const name=`mitalog-backup-${today()}.json`,file=new File([dump()],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    putBak({at:Date.now(),snooze:0});render();toast('バックアップしました。保存先にファイルがあるか確認してください');
+  }catch(e){if(e.name!=='AbortError')toast('バックアップできませんでした。「コピー」も試してください')}
+}
+function bakState(n){
+  const now=Date.now(),days=bak.at?Math.floor((now-bak.at)/DAY):null,changed=!bak.at||(bak.chg||0)>bak.at;
+  $('#bakLast').textContent=bak.at?`最後のバックアップ：${new Date(bak.at).toLocaleDateString('ja-JP')}（${days}日前）${changed?'。そのあとに記録した分はまだバックアップされていません':''}`:'まだ一度もバックアップしていません。';
+  const due=n>0&&changed&&(bak.snooze||0)<now&&(!bak.at?n>=3:days>=14);
+  $('#bakCard').hidden=!due;
+  if(due)$('#bakMsg').textContent=(bak.at?`最後のバックアップから${days}日たっています。`:'記録はまだこのスマホの中にしかありません。')+'ホーム画面のアイコンを消したり機種変更したりすると記録が消えるので、iCloud Driveなどに保存しておきましょう。';
+}
+$('#bDl').onclick=backup;$('#bakGo').onclick=backup;
+$('#bakLater').onclick=()=>{putBak({snooze:Date.now()+3*DAY});render()};
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast('コピーしました。メモアプリなどに貼って保管してください')}catch(e){$('#impTxt').value=dump();$('#impTxt').select();toast('下の欄のテキストを選択してコピーしてください')}};
 $('#impFile').onchange=async()=>{const f=$('#impFile').files[0];if(f)$('#impTxt').value=await f.text()};
 $('#bImpGo').onclick=()=>{try{const n=importText($('#impTxt').value);toast(n+'作品を読み込みました');$('#impTxt').value='';$('#impFile').value='';
