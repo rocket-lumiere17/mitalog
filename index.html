@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>観たログ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8c1028">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="観たログ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#120a0c);--ink:light-dark(#1a1114,#f4ecee);--sub:light-dark(#6d5e62,#b5a5a9);
+--line:light-dark(#ece4e6,#2c1f23);--card:light-dark(#f7f2f3,#1d1215);
+--red:#8c1028;--redk:light-dark(#8c1028,#e0526b);--star:#f2b705;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+a{color:var(--redk)}
+header{background:var(--red);color:var(--on);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:4}
+.top{display:flex;align-items:center;gap:14px;max-width:900px;margin:auto}
+h1{font-size:24px;font-weight:900;margin:0;letter-spacing:.04em;flex:1;line-height:1.1}.logo{width:38px;height:38px;flex:none;border-radius:9px;box-shadow:0 0 0 1px rgb(255 255 255/.25)}
+h1 small{display:block;font-size:12px;font-weight:400;opacity:.8;letter-spacing:0}
+.nums{display:flex;gap:14px;text-align:right}
+.nums b{display:block;font-size:22px;line-height:1}
+.nums span{font-size:12px;opacity:.85}
+.gear{background:rgb(255 255 255/.14);border:0;color:#fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.gear svg{width:22px;height:22px}
+nav.tabs{display:flex;max-width:900px;margin:10px auto 0}
+nav.tabs button{flex:1;background:none;border:0;color:var(--on);opacity:.7;padding:10px 4px 12px;font-weight:700;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs button[aria-selected=true]{opacity:1;border-color:var(--star)}
+main{max-width:900px;margin:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;gap:8px;margin-bottom:14px}
+.bar input{flex:1}
+input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+select{width:auto}
+textarea{min-height:96px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.tile{background:none;border:0;padding:0;text-align:left}
+.post{aspect-ratio:2/3;border-radius:8px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;color:#fff;box-shadow:0 2px 6px rgb(0 0 0/.18);background:#3a2a2e}
+.post::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgb(0 0 0/.55))}
+.post img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.post.img::before{display:none}
+.post i{position:relative;font-style:normal;font-weight:900;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.post em{position:relative;font-style:normal;font-size:12px;opacity:.85}
+.cnt{position:absolute;top:6px;right:6px;background:var(--star);color:#1a1114;font-weight:900;font-size:13px;border-radius:999px;padding:1px 8px;z-index:1;box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.tt{font-size:13px;font-weight:700;line-height:1.3;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc{display:flex;align-items:center;gap:4px;font-size:13px;margin-top:2px;color:var(--sub)}
+.sc b{color:var(--ink)}
+.stars{position:relative;display:inline-block;font-size:14px;letter-spacing:1px;line-height:1;color:var(--line)}
+.stars::before{content:"★★★★★"}
+.stars span{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--star);white-space:nowrap}
+.stars span::before{content:"★★★★★"}
+.empty{text-align:center;padding:48px 16px;color:var(--sub);grid-column:1/-1}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.btn{background:var(--red);color:var(--on);border:0;border-radius:999px;padding:10px 20px;font-weight:700;min-height:44px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:none;color:var(--redk);border:1px solid var(--line)}
+.btn.sm{padding:6px 14px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.5}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--star);font-size:32px;line-height:1;box-shadow:0 6px 16px rgb(0 0 0/.3);z-index:5}
+.month{font-weight:900;font-size:15px;margin:18px 0 6px;color:var(--redk)}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;text-align:left}
+.row .post{width:46px;flex:none;padding:4px;border-radius:5px}
+.row .post i{font-size:9px;-webkit-line-clamp:3}
+.row .post em{display:none}
+.row .d{flex:none;width:40px;text-align:center;line-height:1.1}
+.row .d b{display:block;font-size:20px}
+.row .d span{font-size:12px;color:var(--sub)}
+.row .t{flex:1}
+.row .t b{display:block;font-size:15px;line-height:1.3}
+.row .t span{font-size:13px;color:var(--sub)}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;font-size:12px;padding:0 8px;margin-right:4px;color:var(--sub)}
+.tag.n{background:var(--red);color:#fff;border-color:var(--red)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+@media(min-width:600px){.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi div{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:900}
+.kpi span{font-size:13px;color:var(--sub)}
+h2{font-size:18px;margin:22px 0 10px}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bars i{display:block;height:16px;background:var(--redk);border-radius:3px}
+.bars em{font-style:normal;text-align:right;font-weight:700}
+.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:92vh;margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -8px 30px rgb(0 0 0/.3)}
+@media(min-width:600px){dialog{margin:auto;border-radius:18px}}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+.sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sh h3{flex:1;margin:0;font-size:20px;line-height:1.25}
+.x{background:var(--card);border:0;border-radius:50%;width:40px;height:40px;font-size:20px;flex:none}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
+.score{display:flex;align-items:center;gap:12px}
+.score input{flex:1;accent-color:var(--star);height:44px}
+.score output{font-size:28px;font-weight:900;width:2.6em;text-align:right}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.acts .btn{flex:1}
+.hero{display:flex;gap:14px;margin-bottom:14px}
+.hero .post{width:110px;flex:none}
+.hero .m{flex:1;font-size:14px;color:var(--sub)}
+.big{display:flex;align-items:baseline;gap:6px;color:var(--ink);margin-top:6px}
+.big b{font-size:34px;font-weight:900;line-height:1}
+.ov{font-size:14px;color:var(--sub);margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ov.open{display:block}
+.w{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.w .wh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w .wh b{color:var(--redk)}
+.w p{margin:6px 0 0;white-space:pre-wrap;font-size:15px}
+.w .ed{margin-left:auto;background:none;border:0;color:var(--sub);font-size:13px;min-height:36px;padding:0 6px}
+.cand{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;min-height:44px}
+.cand .post{width:48px;flex:none;padding:3px;border-radius:5px}
+.cand .post i{font-size:9px}.cand .post em{display:none}
+.cand b{display:block;line-height:1.3}
+.cand span{font-size:13px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{margin-top:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#1a1114;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:20;font-size:14px;box-shadow:0 4px 14px rgb(0 0 0/.3);max-width:92vw}
+.toast button{background:var(--star);color:#1a1114;border:0;border-radius:999px;padding:6px 14px;font-weight:700}
+.chip{display:flex;gap:6px;flex-wrap:wrap}
+.chip button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px}
+.chip button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.pick{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}
+.pick summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;cursor:pointer}
+.pick summary::-webkit-details-marker{display:none}
+.pick summary span{font-size:13px;color:var(--sub);flex:none}
+.pick summary b{margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick summary b.none{color:var(--sub);font-weight:400}
+.pick summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin:-4px 2px 0}
+.pick[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.pick .pb{padding:0 12px 12px}
+.pick .chip button:not([aria-pressed=true]){background:var(--bg)}
+.credit{font-size:12px;color:var(--sub);text-align:center;margin-top:32px}.credit img{height:14px;width:auto;vertical-align:middle}.credit p{margin:6px 0 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.tile .post{transition:transform .15s}.tile:active .post{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img class="logo" src="icon-192.png" alt=""><h1>観たログ<small>観た映画を、観た日ごとに</small></h1>
+    <div class="nums"><div><b id="nWatch">0</b><span>鑑賞</span></div><div><b id="nFilm">0</b><span>作品</span></div></div>
+    <button class="gear" id="bSet" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="seen" aria-selected="true">観た</button>
+    <button role="tab" data-v="clip" aria-selected="false">観たい</button>
+    <button role="tab" data-v="log" aria-selected="false">履歴</button>
+    <button role="tab" data-v="stats" aria-selected="false">統計</button>
+  </nav>
+</header>
+<main id="main">
+  <div class="card" id="onboard" hidden>
+    <h2>はじめに：TMDBのAPIキーを入れてください</h2>
+    <p class="note">作品の検索とポスター表示に使います。キーはこのスマホの中だけに保存され、外部にはTMDBへの問い合わせ以外で送られません。TMDBにログインして「設定 → API」で確認できます。</p>
+    <input type="password" id="obKey" placeholder="APIキー（32文字）または読み取りアクセストークン" autocomplete="off">
+    <div class="acts"><button class="btn" id="obSave">保存して確認</button></div>
+    <p class="note" id="obMsg"></p>
+  </div>
+  <section id="v-seen">
+    <div class="bar"><input type="search" id="q" placeholder="記録した作品を検索"><select id="sort" aria-label="並び順"><option value="recent">最近観た</option><option value="count">鑑賞回数</option><option value="score">スコア</option><option value="title">タイトル</option></select></div>
+    <div class="grid" id="gSeen"></div>
+  </section>
+  <section id="v-clip" hidden><div class="grid" id="gClip"></div></section>
+  <section id="v-log" hidden><div id="lLog"></div></section>
+  <section id="v-stats" hidden>
+    <div class="kpi" id="kpi"></div>
+    <h2>何度も観た作品</h2><div class="bars" id="bTop"></div>
+    <h2 id="hMon">月別の鑑賞数</h2><div class="bars" id="bMon"></div>
+    <h2>よく行く映画館</h2><div class="bars" id="bTh"></div>
+    <h2>よく使う配信サービス</h2><div class="bars" id="bSv"></div>
+  </section>
+  <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p><p>作品データとポスター画像はTMDBから取得しています。このアプリはTMDBの公認・承認を受けたものではありません。</p></div>
+</main>
+<button class="fab" id="fab" aria-label="記録を追加">＋</button>
+
+<dialog id="dAdd"><div class="sheet">
+  <div class="sh"><h3>作品を追加</h3><button class="x" data-close aria-label="閉じる">×</button></div>
+  <form id="fSearch" class="bar"><input type="search" id="sq" placeholder="タイトルの一部でもOK（例：ごじら）" autocomplete="off" enterkeyhint="search"><button class="btn">検索</button></form>
+  <div id="sRes"></div>
+  <details id="manual"><summary class="note" style="min-height:44px;display:flex;align-items:center">見つからないときは手入力</summary>
+    <form id="fMovie">
+      <label for="mTitle">タイトル</label><input type="text" id="mTitle" required>
+      <label for="mYear">公開年</label><input type="number" id="mYear" inputmode="numeric" min="1880" max="2100">
+      <label for="mDir">監督</label><input type="text" id="mDir">
+      <label for="mMeta">国・上映時間</label><input type="text" id="mMeta" placeholder="日本 / 125分">
+      <label for="mGenre">ジャンル</label><input type="text" id="mGenre" placeholder="ドラマ">
+      <div class="acts"><button class="btn" id="mSave">この内容で保存</button></div>
+    </form>
+  </details>
+</div></dialog>
+
+<dialog id="dMovie"><div class="sheet" id="mvBody"></div></dialog>
+
+<dialog id="dWatch"><div class="sheet">
+  <div class="sh"><h3 id="wHead">鑑賞を記録</h3><button class="x" data-close aria-label="閉じる">×</button></div>
+  <form id="fWatch">
+    <label for="wDate">鑑賞日（ふだんは記録した日。違う日に観たときは変えてください）</label><input type="date" id="wDate" required><div class="chip" id="wDays" style="margin-top:8px"><button type="button" data-d="0">今日</button><button type="button" data-d="1">昨日</button><button type="button" data-d="2">一昨日</button></div>
+    <label for="wScore">スコア（0は未評価）</label>
+    <div class="score"><input type="range" id="wScore" min="0" max="5" step="0.1" value="0"><output id="wOut">-</output></div>
+    <label>観た場所</label>
+    <div class="chip" id="wPlace"></div>
+    <div id="wDetail"></div>
+    <label for="wText">感想</label><textarea id="wText" placeholder="今回の感想"></textarea>
+    <div class="acts"><button type="button" class="btn warn" id="wDel" hidden>この回を削除</button><button class="btn">保存</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dSet"><div class="sheet">
+  <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
+  <label for="sKey">TMDBのAPIキー</label>
+  <input type="password" id="sKey" autocomplete="off">
+  <div class="acts"><button class="btn" id="sKeySave">保存して確認</button></div>
+  <p class="note" id="sKeyMsg"></p>
+  <h2>ポスターと作品情報</h2>
+  <p class="note">ポスターや監督などが入っていない作品を、TMDBからまとめて補います（以前のアプリから移した記録など）。</p>
+  <div class="acts"><button class="btn ghost" id="bFill">足りない情報をまとめて取得</button></div>
+  <h2>このアプリについて</h2>
+  <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
+  <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
+  <h2>バックアップ</h2>
+  <p class="note">記録はこのスマホのブラウザ内に保存されています。機種変更やブラウザのデータ削除に備えて、ときどきファイルに保存してください。</p>
+  <div class="acts"><button class="btn ghost" id="bDl">ファイルに保存</button><button class="btn ghost" id="bCopy">コピー</button></div>
+  <h2>読み込み</h2>
+  <p class="note">バックアップのファイルかテキストを読み込みます。同じ作品は新しい方で上書きし、新しい作品は追加します。以前のリールノート（Claude版）でコピーしたテキストもそのまま読み込めます。</p>
+  <input type="file" id="impFile" accept=".json,application/json,text/plain">
+  <textarea id="impTxt" placeholder="またはテキストを貼り付け" style="margin-top:8px"></textarea>
+  <div class="acts"><button class="btn" id="bImpGo">読み込む</button></div>
+</div></dialog>
+
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tUndo">元に戻す</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLACES=['映画館','配信','テレビ','DVD/BD','機内','その他'];
+const LS='reelNote.v1',LSK='reelNote.key',LSC='reelNote.cfg',DAY=864e5;
+const dayStr=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>dayStr(0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return {y,m,d}};
+const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/[\s・\-‐－:：!！?？、。,.'"“”「」『』()（）]/g,'');
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const IMG='https://image.tmdb.org/t/p/';
+const region=(()=>{try{const d=new Intl.DisplayNames(['ja'],{type:'region'});return c=>{try{return d.of(c)}catch(e){return c}}}catch(e){return c=>c}})();
+
+let movies={},key='';
+let view='seen',cur=null,editW=null,undo=null;
+
+// ---------- storage ----------
+function load(){try{movies=JSON.parse(localStorage.getItem(LS)||'{}').movies||{}}catch(e){movies={}}try{key=localStorage.getItem(LSK)||''}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({v:1,movies}))}catch(e){toast('保存できませんでした。ブラウザの容量や設定を確認してください')}}
+function put(m){m.updated=Date.now();movies[m.id]=m;save();render()}
+function del(id){delete movies[id];save();render()}
+try{navigator.storage?.persist?.()}catch(e){}
+
+// ---------- TMDB ----------
+async function tmdb(path,params={},k=key){
+  if(!k)throw {code:'nokey'};
+  const u=new URL('https://api.themoviedb.org/3'+path);
+  Object.entries({language:'ja-JP',...params}).forEach(([a,b])=>u.searchParams.set(a,b));
+  const h={accept:'application/json'};
+  if(k.length>40)h.Authorization='Bearer '+k;else u.searchParams.set('api_key',k);
+  for(let i=0;;i++){
+    const r=await fetch(u,{headers:h});
+    if(r.status===401)throw {code:'badkey'};
+    // TMDB: 上限は毎秒40リクエスト前後。429が返ったら待ってから再試行する
+    if(r.status===429){if(i>=2)throw {code:'busy'};const s=+r.headers?.get?.('Retry-After')||2;await sleep(Math.min(s,10)*1000);continue}
+    if(!r.ok)throw {code:'http'};
+    return r.json();
+  }
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// 画像URLは /configuration の secure_base_url と poster_sizes から組み立てる（TMDB Image Basics）
+let cfg={base:IMG,sizes:['w92','w154','w185','w342','w500','w780','original'],at:0};
+try{cfg={...cfg,...JSON.parse(localStorage.getItem(LSC)||'{}')}}catch(e){}
+async function loadConfig(force){
+  if(!key||(!force&&Date.now()-cfg.at<7*DAY))return;
+  try{const c=await tmdb('/configuration',{});const im=c.images||{};
+    if(im.secure_base_url&&im.poster_sizes?.length){cfg={base:im.secure_base_url,sizes:im.poster_sizes,at:Date.now()};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}render()}}catch(e){}
+}
+const pickSize=want=>{const n=+want.slice(1),ws=cfg.sizes.filter(s=>/^w\d+$/.test(s));return ws.find(s=>+s.slice(1)>=n)||ws[ws.length-1]||'original'};
+async function tmdbSearch(q){
+  const qs=[q];if(kata(q)!==q)qs.push(kata(q));
+  const res=await Promise.all(qs.map(x=>tmdb('/search/movie',{query:x,include_adult:'false'}).then(j=>j.results||[]).catch(e=>{if(e.code==='badkey')throw e;return []})));
+  const seen=new Set(),out=[];
+  res.flat().sort((a,b)=>(b.popularity||0)-(a.popularity||0)).forEach(r=>{if(!seen.has(r.id)){seen.add(r.id);out.push(r)}});
+  // put exact-ish title matches first
+  const n=norm(q);
+  out.sort((a,b)=>(norm(b.title).startsWith(n)||norm(b.original_title).startsWith(n))-(norm(a.title).startsWith(n)||norm(a.original_title).startsWith(n)));
+  return out.slice(0,12);
+}
+async function tmdbDetail(id){
+  const d=await tmdb('/movie/'+id,{append_to_response:'credits'});
+  const dir=(d.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name);
+  const co=(d.production_countries||[]).map(c=>region(c.iso_3166_1)).slice(0,3).join('・');
+  return {tmdbId:d.id,title:d.title||d.original_title,orig:d.original_title&&d.original_title!==d.title?d.original_title:'',
+    year:d.release_date?+d.release_date.slice(0,4):'',director:dir.join('、'),
+    meta:[co,d.runtime?d.runtime+'分':''].filter(Boolean).join(' / '),
+    genre:(d.genres||[]).map(g=>g.name).slice(0,3).join('、'),poster:d.poster_path||'',overview:d.overview||'',fetchedAt:Date.now()};
+}
+// TMDB利用規約1.C：TMDBから得た情報は6か月を超えてキャッシュしない。
+// 150日を過ぎたら取り直し、取り直せないまま180日を過ぎたらTMDB由来の情報を消す（題名とTMDBのIDは記録の識別のため残す）
+const TMDB_FIELDS=['orig','year','director','meta','genre','poster','overview'];
+async function maintain(){
+  // 先に取り直しを試し、それでも180日を超えたままの作品だけTMDB由来の情報を消す
+  if(key){
+    const due=Object.values(movies).filter(m=>m.tmdbId&&(!m.fetchedAt||Date.now()-m.fetchedAt>150*DAY));
+    for(const m of due){try{await fillFromTmdb(m.id,true)}catch(e){if(e.code==='badkey'||e.code==='nokey')break}await sleep(300)}
+  }
+  const now=Date.now();let purged=0;
+  for(const m of Object.values(movies)){
+    if(m.tmdbId&&m.fetchedAt&&now-m.fetchedAt>180*DAY){const n={...m};TMDB_FIELDS.forEach(k=>{if(!(m.manual&&k!=='poster'&&k!=='overview'))n[k]=''});n.fetchedAt=0;movies[m.id]=n;purged++}
+  }
+  if(purged){save();render();toast(`${purged}作品のTMDB情報を期限切れのため消しました。TMDBに接続できれば自動で戻ります`)}
+}
+const errMsg=e=>({nokey:'設定でTMDBのAPIキーを入れてください',badkey:'APIキーが正しくないようです。設定で確認してください',busy:'混み合っています。少し待ってからもう一度',http:'TMDBから読み込めませんでした'}[e?.code]||'通信できませんでした。電波を確認してください');
+
+// ---------- helpers ----------
+function hue(s){let h=0;for(const ch of s)h=(h*31+ch.codePointAt(0))%360;return h}
+function poster(m,extra='',size='w342'){
+  const p=m.poster||m.poster_path,t=m.title||'',y=m.year||(m.release_date||'').slice(0,4);
+  if(p)return `<div class="post img">${extra}<img src="${esc(cfg.base+pickSize(size)+p)}" alt="${esc(t)}" loading="lazy"></div>`;
+  const h=hue(t+y);
+  return `<div class="post" style="background:linear-gradient(160deg,hsl(${h} 55% 42%),hsl(${(h+40)%360} 60% 20%))">${extra}<i>${esc(t)}</i><em>${esc(y)}</em></div>`}
+function stars(v){return `<span class="stars" aria-label="${v?v.toFixed(1):'未評価'}"><span style="width:${(v||0)/5*100}%"></span></span>`}
+const ws=m=>[...(m.watches||[])].sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
+const avg=m=>{const s=(m.watches||[]).filter(w=>w.score>0);return s.length?s.reduce((a,w)=>a+w.score,0)/s.length:0};
+const latest=m=>{const w=ws(m);return w[w.length-1]};
+const latestScore=m=>{const s=ws(m).filter(w=>w.score>0);return s.length?s[s.length-1].score:0};
+const fmtD=s=>{const {y,m,d}=pd(s);return `${y}年${m}月${d}日`};
+const needsInfo=m=>!m.poster||!m.director||!m.year;
+
+// ---------- render ----------
+function render(){
+  const all=Object.values(movies),seen=all.filter(m=>m.watches?.length);
+  const nW=seen.reduce((a,m)=>a+m.watches.length,0);
+  $('#nWatch').textContent=nW;$('#nFilm').textContent=seen.length;
+  $('#onboard').hidden=!!key;
+  if(view==='seen')rSeen(seen);if(view==='clip')rClip(all);if(view==='log')rLog(seen);if(view==='stats')rStats(seen,nW);
+  if(cur&&$('#dMovie').open){if(movies[cur])rMovie();else $('#dMovie').close()}
+}
+function tile(m){const n=m.watches?.length||0,s=latestScore(m);
+  return `<button class="tile" data-id="${esc(m.id)}">${poster(m,n>1?`<span class="cnt">×${n}</span>`:'')}<div class="tt">${esc(m.title)}</div><div class="sc">${stars(s)}<b>${s?s.toFixed(1):'-'}</b></div></button>`}
+function rSeen(seen){
+  const q=norm($('#q').value),so=$('#sort').value;
+  let l=seen.filter(m=>!q||[m.title,m.orig,m.director].some(x=>norm(x).includes(q)));
+  const k={recent:m=>latest(m)?.date||'',count:m=>m.watches.length,score:m=>latestScore(m)};
+  l.sort((a,b)=>so==='title'?a.title.localeCompare(b.title,'ja'):(k[so](b)>k[so](a)?1:k[so](b)<k[so](a)?-1:0));
+  $('#gSeen').innerHTML=l.length?l.map(tile).join(''):(seen.length?'<div class="empty">該当する作品がありません</div>':'<div class="empty"><strong>まだ記録がありません</strong>右下の ＋ から観た映画を追加しましょう。<br>同じ作品をまた観たら、作品を開いて「もう一度観た」で何回でも記録できます。</div>');
+}
+function rClip(all){const l=all.filter(m=>m.clip).sort((a,b)=>(b.clipAt||0)-(a.clipAt||0));
+  $('#gClip').innerHTML=l.length?l.map(tile).join(''):'<div class="empty"><strong>観たい作品はまだありません</strong>作品を開いて「観たい」を押すとここに並びます。</div>'}
+function rLog(seen){
+  const ev=[];seen.forEach(m=>ws(m).forEach((w,i)=>ev.push({m,w,n:i+1})));
+  ev.sort((a,b)=>b.w.date.localeCompare(a.w.date)||b.w.ts-a.w.ts);
+  let lastM='',h='';
+  for(const {m,w,n} of ev){const {y,m:mo,d}=pd(w.date),k=y+'年'+mo+'月';
+    if(k!==lastM){h+=`<div class="month">${k}</div>`;lastM=k}
+    const dw='日月火水木金土'[new Date(y,mo-1,d).getDay()];
+    h+=`<button class="row" data-id="${esc(m.id)}"><div class="d"><b>${d}</b><span>${dw}</span></div>${poster(m,'','w154')}<div class="t"><b>${esc(m.title)}</b><span>${n>1?`<span class="tag n">${n}回目</span>`:'<span class="tag">初鑑賞</span>'}${w.place?`<span class="tag">${esc(placeText(w))}</span>`:''}${w.score?stars(w.score)+' '+w.score.toFixed(1):''}</span></div></button>`}
+  $('#lLog').innerHTML=h||'<div class="empty"><strong>履歴はまだありません</strong>鑑賞を記録すると、日付順にここへ並びます。</div>';
+}
+function rStats(seen,nW){
+  const y=new Date().getFullYear(),ev=seen.flatMap(m=>m.watches);
+  const thisY=ev.filter(w=>pd(w.date).y===y).length,re=seen.filter(m=>m.watches.length>1).length;
+  $('#kpi').innerHTML=[[nW,'総鑑賞回数'],[seen.length,'作品数'],[re,'2回以上観た作品'],[thisY,y+'年の鑑賞']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const top=seen.filter(m=>m.watches.length>1).sort((a,b)=>b.watches.length-a.watches.length).slice(0,8),mx=top[0]?.watches.length||1;
+  $('#bTop').innerHTML=top.length?top.map(m=>`<div><span>${esc(m.title)}</span><i style="width:${m.watches.length/mx*100}%"></i><em>${m.watches.length}回</em></div>`).join(''):'<p class="note">同じ作品を2回以上記録するとここに並びます。</p>';
+  $('#hMon').textContent=y+'年 月別の鑑賞数';
+  const mc=Array.from({length:12},(_,i)=>ev.filter(w=>{const p=pd(w.date);return p.y===y&&p.m===i+1}).length),mm=Math.max(1,...mc);
+  $('#bMon').innerHTML=mc.map((c,i)=>`<div><span>${i+1}月</span><i style="width:${c/mm*100}%"></i><em>${c}</em></div>`).join('');
+  const bars=(place,el,none)=>{const c=new Map();ev.forEach(w=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)});const l=[...c].sort((a,b)=>b[1]-a[1]).slice(0,6),mx=l[0]?.[1]||1;$(el).innerHTML=l.length?l.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}回</em></div>`).join(''):`<p class="note">${none}</p>`};
+  bars('映画館','#bTh','映画館名を入れて記録するとここに並びます。');bars('配信','#bSv','配信サービスを選んで記録するとここに並びます。');
+}
+function rMovie(){
+  const m=movies[cur];if(!m)return;const list=ws(m),a=avg(m);
+  const meta=[m.year&&m.year+'年',m.director&&'監督 '+m.director,m.meta,m.genre].filter(Boolean).map(esc).join('<br>');
+  $('#mvBody').innerHTML=`<div class="sh"><h3>${esc(m.title)}</h3><button class="x" data-close aria-label="閉じる">×</button></div>
+  <div class="hero">${poster(m)}<div class="m">${m.orig?esc(m.orig)+'<br>':''}${meta}
+  <div class="big"><b>${list.length}</b>回鑑賞</div>
+  <div class="sc">${stars(a)}<b>${a?a.toFixed(1):'-'}</b> 平均</div></div></div>
+  ${m.overview?`<p class="ov" id="ov">${esc(m.overview)}</p>`:''}
+  ${needsInfo(m)?'<div class="acts" style="margin-top:0"><button class="btn ghost sm" id="mFill">ポスター・作品情報をTMDBから取得</button></div>':''}
+  <div class="acts"><button class="btn" id="mAgain">${list.length?'もう一度観た':'観た記録をつける'}</button><button class="btn ghost" id="mClip" aria-pressed="${!!m.clip}">${m.clip?'観たいから外す':'観たい'}</button></div>
+  <h2>鑑賞記録</h2>
+  ${list.length?list.slice().reverse().map((w,i)=>`<div class="w"><div class="wh"><b>${list.length-i}回目</b><span>${fmtD(w.date)}</span>${w.place?`<span class="tag">${esc(placeText(w))}</span>`:''}<button class="ed" data-w="${esc(w.id)}">編集</button></div>
+  <div class="sc">${stars(w.score)}<b>${w.score?w.score.toFixed(1):'未評価'}</b></div>${w.text?`<p>${esc(w.text)}</p>`:''}</div>`).join(''):'<p class="note">まだ鑑賞記録がありません。</p>'}
+  <div class="acts">${m.tmdbId?`<a class="btn ghost sm" style="text-decoration:none;display:grid;place-items:center" href="https://www.themoviedb.org/movie/${+m.tmdbId}" target="_blank" rel="noopener">TMDBで見る</a>`:''}<button class="btn ghost sm" id="mEdit">作品情報を編集</button><button class="btn warn sm" id="mDel">作品ごと削除</button></div>`;
+}
+
+// ---------- actions ----------
+function openMovie(id){cur=id;rMovie();if(!$('#dMovie').open)$('#dMovie').showModal()}
+function openWatch(id,wid){
+  cur=id;editW=wid||null;const m=movies[id],w=wid&&m.watches.find(x=>x.id===wid);
+  const n=w?ws(m).findIndex(x=>x.id===wid)+1:(m.watches?.length||0)+1;
+  $('#wHead').textContent=`${m.title}・${n}回目`;
+  $('#wDate').value=w?.date||today();$('#wDate').max=today();markDays();$('#wScore').value=w?.score||0;$('#wText').value=w?.text||'';
+  wd={where:w?.where||'',format:[...(w?.format||[])]};
+  setPlace(w?.place||(m.watches?.length?latest(m).place:'')||'');showScore();$('#wDel').hidden=!w;
+  $('#dWatch').showModal();
+}
+// ---------- 観た場所の詳細（映画館名・上映形式・配信サービスなど） ----------
+const SERVICES=['Netflix','Prime Video','U-NEXT','Disney+','Hulu','Apple TV+','ABEMA','Lemino','DMM TV','FOD','TELASA','WOWOW','YouTube'];
+const FORMATS=['IMAX','Dolby Cinema','4DX','ScreenX','MX4D','字幕','吹替','応援上映'];
+const DETAIL_LABEL={'映画館':'映画館名','テレビ':'放送局・番組','DVD/BD':'メモ（購入・レンタルなど）','機内':'航空会社・便など','その他':'メモ'};
+let wd={where:'',format:[]};
+function used(place){const c=new Map();Object.values(movies).forEach(m=>(m.watches||[]).forEach(w=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)}));return [...c].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const chipH=(list,on,attr)=>list.map(x=>`<button type="button" data-${attr}="${esc(x)}" aria-pressed="${on(x)}">${esc(x)}</button>`).join('');
+const pickH=(id,label,val,body,cls='')=>`<details class="pick" id="${id}"><summary><span>${label}</span><b class="${val?'':'none'}">${esc(val||'選択してください')}</b></summary><div class="pb ${cls}">${body}</div></details>`;
+function setPlace(p,keepOpen){
+  $('#wPlace').innerHTML=PLACES.map(x=>`<button type="button" aria-pressed="${x===p}">${x}</button>`).join('');
+
+  const D=$('#wDetail');if(!p){D.innerHTML='';return}
+  if(p==='配信'){
+    const his=used('配信'),list=[...new Set([...his,...SERVICES])],other=wd.where&&!list.includes(wd.where);
+    D.innerHTML=pickH('pSub','サービス',wd.where,`<div class="chip" id="wSv">${chipH(list,x=>x===wd.where,'v')}<button type="button" data-v="" aria-pressed="${!!other}">その他</button></div>
+      <input type="text" id="wWhere" placeholder="サービス名を入力" value="${other?esc(wd.where):''}" style="margin-top:8px" ${other?'':'hidden'}>`);
+  }else if(p==='映画館'){
+    const his=used(p).slice(0,8);
+    D.innerHTML=pickH('pSub','映画館',wd.where,`<input type="search" id="wWhere" list="dlWhere" value="${esc(wd.where)}" placeholder="映画館名を入力（例：TOHOシネマズ 新宿）" autocomplete="off" enterkeyhint="done">
+      <datalist id="dlWhere">${used(p).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+      ${his.length?`<p class="note" style="margin:10px 0 4px">最近行った映画館</p><div class="chip" id="wHis">${chipH(his,x=>x===wd.where,'v')}</div>`:'<p class="note" style="margin:10px 0 0">一度入力した映画館は、次から「最近行った映画館」に出て、タップで選べます。</p>'}`)
+     +pickH('pFmt','上映形式・言語',wd.format.join('・')||'',`<div class="chip" id="wFmt">${chipH(FORMATS,x=>wd.format.includes(x),'f')}</div><p class="note" style="margin:8px 0 0">複数選べます</p>`);
+    $('#pFmt b').textContent=wd.format.join('・')||'なし';
+  }else{
+    D.innerHTML=`<label for="wWhere">${DETAIL_LABEL[p]||'メモ'}（任意）</label><input type="text" id="wWhere" list="dlWhere" value="${esc(wd.where)}" autocomplete="off"><datalist id="dlWhere">${used(p).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+  }
+  if(keepOpen&&$('#pSub'))$('#pSub').open=true;
+}
+const subVal=()=>{const b=$('#pSub b');if(b){b.textContent=wd.where||'選択してください';b.className=wd.where?'':'none'}};
+$('#wDetail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=$('#wPlace [aria-pressed=true]')?.textContent;
+  if(b.dataset.f!=null){const f=b.dataset.f;wd.format=wd.format.includes(f)?wd.format.filter(x=>x!==f):[...wd.format,f];b.setAttribute('aria-pressed',wd.format.includes(f));const s=$('#pFmt b');s.textContent=wd.format.join('・')||'なし';s.className=wd.format.length?'':'none';return}
+  if(b.dataset.v!=null){
+    if(b.closest('#wSv')&&b.dataset.v===''){wd.where='';setPlace(p,true);$('#wSv [data-v=""]').setAttribute('aria-pressed','true');$('#wWhere').hidden=false;$('#wWhere').focus();return}
+    wd.where=wd.where===b.dataset.v?'':b.dataset.v;setPlace(p)}});
+$('#wDetail').addEventListener('input',e=>{if(e.target.id==='wWhere'){wd.where=e.target.value;subVal();document.querySelectorAll('#wHis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===wd.where))}});
+$('#wDetail').addEventListener('keydown',e=>{if(e.target.id==='wWhere'&&e.key==='Enter'){e.preventDefault();if($('#pSub'))$('#pSub').open=false}});
+const placeText=w=>[w.place,w.where,...(w.format||[])].filter(Boolean).join('・');
+function showScore(){const v=+$('#wScore').value;$('#wOut').textContent=v?v.toFixed(1):'-'}
+function toast(msg,fn){undo=fn;$('#tMsg').textContent=msg;$('#tUndo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},5000)}
+async function addFromTmdb(r){
+  const ex=Object.values(movies).find(m=>m.tmdbId===r.id);
+  $('#dAdd').close();
+  if(ex){openMovie(ex.id);return}
+  let info;
+  try{info=await tmdbDetail(r.id)}catch(e){info={tmdbId:r.id,title:r.title,orig:r.original_title!==r.title?r.original_title:'',year:r.release_date?+r.release_date.slice(0,4):'',poster:r.poster_path||'',overview:r.overview||'',director:'',meta:'',genre:'',fetchedAt:Date.now()};toast(errMsg(e))}
+  const m={id:uid(),...info,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};
+  put(m);openMovie(m.id);openWatch(m.id);
+}
+// refresh=true：期限前の取り直し。自分で編集した項目（manual）以外をTMDBの最新値で置き換える
+async function fillFromTmdb(id,refresh){
+  const m=movies[id];if(!m)return false;
+  let tid=m.tmdbId;
+  if(!tid){const r=await tmdbSearch(m.title);const hit=r.find(x=>m.year&&x.release_date?.startsWith(String(m.year)))||r[0];if(!hit)return false;tid=hit.id}
+  const d=await tmdbDetail(tid),n={...movies[id]};
+  n.tmdbId=d.tmdbId;n.fetchedAt=d.fetchedAt;
+  TMDB_FIELDS.forEach(k=>{const own=n.manual&&k!=='poster'&&k!=='overview';if(refresh?!own:!n[k])n[k]=d[k]||n[k]||''});
+  if(refresh&&!n.manual&&d.title)n.title=d.title;
+  if(refresh){n.updated=n.updated||Date.now();movies[id]=n;save();render()}else put(n);
+  return true;
+}
+
+// ---------- search ----------
+let sTimer=null,sSeq=0;const sCache=new Map();
+function localHits(q){const n=norm(q);return n?Object.values(movies).filter(m=>[m.title,m.orig,m.director].some(x=>norm(x).includes(n))):[]}
+function showRes(q,list,state){
+  const loc=localHits(q),have=new Set(loc.map(m=>m.tmdbId).filter(Boolean));
+  show.last=(list||[]).filter(r=>!have.has(r.id));
+  $('#sRes').innerHTML=loc.map(m=>`<button class="cand" data-id="${esc(m.id)}">${poster(m,'','w92')}<div><b>${esc(m.title)}</b><span>記録済み・${m.watches?.length||0}回鑑賞${m.year?' ・'+esc(m.year):''}</span></div></button>`).join('')
+   +show.last.map((r,i)=>`<button class="cand" data-c="${i}">${poster({poster:r.poster_path,title:r.title,year:(r.release_date||'').slice(0,4)},'','w92')}<div><b>${esc(r.title)}</b><span>${esc((r.release_date||'').slice(0,4)||'公開年不明')}${r.original_title&&r.original_title!==r.title?' ・ '+esc(r.original_title):''}</span></div></button>`).join('')
+   +({wait:'<p class="note">検索中…</p>',none:'<p class="note">見つかりませんでした。原題や英語名、別の言い方でも探せます。下の手入力でも追加できます。</p>'}[state]||(state&&state.length>8?`<p class="note">${esc(state)}</p>`:''));
+}
+function show(){}
+async function search(q){
+  q=q.trim();if(!q){$('#sRes').innerHTML='';return}
+  const k=norm(q);if(sCache.has(k)){showRes(q,sCache.get(k),sCache.get(k).length?'':'none');return}
+  showRes(q,[],'wait');const my=++sSeq;
+  try{const r=await tmdbSearch(q);sCache.set(k,r);if(my!==sSeq)return;showRes(q,r,r.length?'':'none');if(!r.length)$('#mTitle').value=q}
+  catch(e){if(my===sSeq){showRes(q,[],errMsg(e));$('#mTitle').value=q}}
+}
+
+// ---------- key ----------
+async function setKey(k,msgEl){
+  k=k.trim();if(!k){msgEl.textContent='キーを入力してください';return}
+  msgEl.textContent='確認中…';
+  try{await tmdb('/configuration',{},k);key=k;try{localStorage.setItem(LSK,k)}catch(e){}msgEl.textContent='保存しました。検索できます。';render();loadConfig(true)}
+  catch(e){msgEl.textContent=errMsg(e)}
+}
+
+// ---------- backup ----------
+const dump=()=>JSON.stringify({app:'mitaLog',v:1,exported:today(),movies:Object.values(movies)});
+function importText(t){
+  const j=JSON.parse(t);const l=(Array.isArray(j)?j:j.movies||[]).filter(m=>m&&m.id&&m.title&&Array.isArray(m.watches));
+  l.forEach(m=>{const o=movies[m.id];if(!o||(m.updated||0)>=(o.updated||0))movies[m.id]=m});save();render();return l.length;
+}
+
+// ---------- events ----------
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+view);render();scrollTo(0,0)});
+$('#q').oninput=render;$('#sort').onchange=render;
+$('#main').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)openMovie(t.dataset.id)});
+$('#fab').onclick=()=>{$('#sq').value='';$('#sRes').innerHTML=key?'':'<p class="note">先にTMDBのAPIキーを入れると検索できます。手入力なら今すぐ追加できます。</p>';$('#manual').open=!key;$('#fMovie').reset();delete $('#fMovie').dataset.edit;$('#mSave').textContent='この内容で保存';$('#dAdd').showModal();setTimeout(()=>$('#sq').focus(),50)};
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$('#fSearch').onsubmit=e=>{e.preventDefault();clearTimeout(sTimer);const q=$('#sq').value.trim();if(q){sCache.delete(norm(q));search(q)};$('#sq').blur()};
+$('#sq').oninput=()=>{const q=$('#sq').value.trim();clearTimeout(sTimer);$('#mTitle').value=q;if(!q){$('#sRes').innerHTML='';return}
+  if(!key){showRes(q,[],'');return}sTimer=setTimeout(()=>search(q),350)};
+$('#sRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id){$('#dAdd').close();openMovie(b.dataset.id)}else if(b.dataset.c!=null)addFromTmdb(show.last[+b.dataset.c])};
+$('#fMovie').onsubmit=e=>{e.preventDefault();
+  const f={title:$('#mTitle').value.trim(),year:/^\d{4}$/.test($('#mYear').value)?+$('#mYear').value:'',director:$('#mDir').value.trim(),meta:$('#mMeta').value.trim(),genre:$('#mGenre').value.trim()};if(!f.title)return;
+  $('#dAdd').close();
+  if($('#fMovie').dataset.edit){delete $('#fMovie').dataset.edit;put({...movies[cur],...f,manual:true});return}
+  const m={id:uid(),...f,orig:'',poster:'',overview:'',clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m);openMovie(m.id);openWatch(m.id)};
+$('#mvBody').onclick=async e=>{const m=movies[cur];if(!m)return;const t=e.target;
+  if(t.id==='mAgain')openWatch(cur);
+  else if(t.dataset.w)openWatch(cur,t.dataset.w);
+  else if(t.id==='ov')t.classList.toggle('open');
+  else if(t.id==='mClip')put({...m,clip:!m.clip,clipAt:Date.now()});
+  else if(t.id==='mFill'){t.disabled=true;t.textContent='取得中…';try{toast(await fillFromTmdb(cur)?'TMDBの情報を入れました':'TMDBで見つかりませんでした。作品情報を編集でタイトルを確認してください')}catch(err){toast(errMsg(err))}render()}
+  else if(t.id==='mEdit'){$('#fMovie').dataset.edit='1';$('#mTitle').value=m.title;$('#mYear').value=m.year||'';$('#mDir').value=m.director||'';$('#mMeta').value=m.meta||'';$('#mGenre').value=m.genre||'';$('#sq').value='';$('#sRes').innerHTML='';$('#manual').open=true;$('#mSave').textContent='変更を保存';$('#dAdd').showModal()}
+  else if(t.id==='mDel'){const copy=JSON.parse(JSON.stringify(m));$('#dMovie').close();del(m.id);toast(`「${m.title}」を削除しました`,()=>put(copy))}
+};
+$('#wScore').oninput=showScore;
+const markDays=()=>document.querySelectorAll('#wDays button').forEach(b=>b.setAttribute('aria-pressed',dayStr(+b.dataset.d)===$('#wDate').value));
+$('#wDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#wDate').value=dayStr(+b.dataset.d);markDays()};
+$('#wDate').oninput=markDays;$('#wDate').onchange=markDays;
+$('#wPlace').onclick=e=>{const b=e.target.closest('button');if(!b)return;wd={where:'',format:[]};setPlace(b.getAttribute('aria-pressed')==='true'?'':b.textContent);if($('#pSub'))$('#pSub').open=true};
+$('#fWatch').onsubmit=e=>{e.preventDefault();const m=JSON.parse(JSON.stringify(movies[cur]));
+  const w={id:editW||uid(),date:$('#wDate').value||today(),score:Math.round(+$('#wScore').value*10)/10,place:$('#wPlace [aria-pressed=true]')?.textContent||'',where:$('#wPlace [aria-pressed=true]')?wd.where.trim():'',format:$('#wPlace [aria-pressed=true]')?.textContent==='映画館'?wd.format:[],text:$('#wText').value.trim(),ts:Date.now()};
+  if(editW){const i=m.watches.findIndex(x=>x.id===editW);w.ts=m.watches[i].ts;m.watches[i]=w}else{m.watches.push(w);m.clip=false}
+  $('#dWatch').close();put(m);toast(editW?'記録を更新しました':`${ws(m).findIndex(x=>x.id===w.id)+1}回目の鑑賞を記録しました`)};
+$('#wDel').onclick=()=>{const m=movies[cur],before=JSON.parse(JSON.stringify(m));
+  put({...m,watches:m.watches.filter(x=>x.id!==editW)});$('#dWatch').close();toast('この回の記録を削除しました',()=>put(before))};
+$('#tUndo').onclick=()=>{undo&&undo();undo=null;$('#toast').hidden=true};
+$('#obSave').onclick=()=>setKey($('#obKey').value,$('#obMsg'));
+$('#bSet').onclick=()=>{$('#sKey').value=key;$('#sKeyMsg').textContent=key?'保存済みです':'';$('#dSet').showModal()};
+$('#sKeySave').onclick=()=>setKey($('#sKey').value,$('#sKeyMsg'));
+$('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filter(needsInfo).map(m=>m.id);
+  if(!ids.length){toast('足りない情報はありません');return}
+  b.disabled=true;let ok=0;
+  for(const [i,id] of ids.entries()){b.textContent=`取得中… ${i+1}/${ids.length}`;try{if(await fillFromTmdb(id))ok++}catch(e){toast(errMsg(e));if(e.code==='badkey'||e.code==='nokey')break}await new Promise(r=>setTimeout(r,250))}
+  b.disabled=false;b.textContent='足りない情報をまとめて取得';toast(`${ok}作品の情報を入れました`)};
+$('#bDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=`mitalog-backup-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast('コピーしました。メモアプリなどに貼って保管してください')}catch(e){$('#impTxt').value=dump();$('#impTxt').select();toast('下の欄のテキストを選択してコピーしてください')}};
+$('#impFile').onchange=async()=>{const f=$('#impFile').files[0];if(f)$('#impTxt').value=await f.text()};
+$('#bImpGo').onclick=()=>{try{const n=importText($('#impTxt').value);toast(n+'作品を読み込みました');$('#impTxt').value='';$('#impFile').value='';
+  if(n&&key&&Object.values(movies).some(needsInfo))toast(n+'作品を読み込みました。ポスターは「足りない情報をまとめて取得」で入ります')}catch(e){toast('読み込めませんでした。中身を確認してください')}};
+
+load();render();loadConfig();maintain();
+}
+</script>
+</body>
+</html>
