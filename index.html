@@ -96,7 +96,12 @@ dialog{border:0;padding:0;width:100%;max-width:560px;max-height:92vh;margin:auto
 @media(min-width:600px){dialog{margin:auto;border-radius:18px}}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 .sheet{padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
-#dAdd{height:92vh;height:92dvh}#sRes{transition:opacity .15s}#sRes.busy{opacity:.5}
+html:has(dialog[open]){overflow:hidden}dialog{overscroll-behavior:contain}
+#dAdd{margin:0 auto;height:100vh;height:100dvh;max-height:none;border-radius:0;overflow-y:auto;box-shadow:none}
+#dAdd .sheet{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#fSearch{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:6px 0 8px;margin-bottom:6px}
+@media(min-width:600px){#dAdd{margin:auto;height:92vh;max-height:92vh;border-radius:18px}}
+#sRes{transition:opacity .15s}#sRes.busy{opacity:.5}
 .sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
 .sh h3{flex:1;margin:0;font-size:20px;line-height:1.25}
 .x{background:var(--card);border:0;border-radius:50%;width:40px;height:40px;font-size:20px;flex:none}
