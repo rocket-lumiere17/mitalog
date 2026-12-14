@@ -176,11 +176,11 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
     <p class="note" id="obMsg"></p>
   </div>
   <section id="v-seen">
-    <div class="bar"><input type="search" id="q" placeholder="記録した作品を検索"><select id="sort" aria-label="並び順"><option value="recent">最近観た</option><option value="count">鑑賞回数</option><option value="score">スコア</option><option value="title">タイトル</option></select></div>
+    <div class="bar"><input type="search" id="q" placeholder="記録した作品を検索"><select id="sort" aria-label="並び順"><option value="recent">観た日 新しい順</option><option value="recentAsc">観た日 古い順</option><option value="score">スコア 高い順</option><option value="scoreAsc">スコア 低い順</option><option value="count">鑑賞回数 多い順</option><option value="rel">公開日 新しい順</option><option value="relAsc">公開日 古い順</option><option value="title">タイトル 昇順</option><option value="titleDesc">タイトル 降順</option></select></div>
     <div class="grid" id="gSeen"></div>
   </section>
   <section id="v-clip" hidden>
-    <div class="bar"><select id="sortClip" aria-label="並び順" style="flex:1"><option value="added">観たいに入れた日（新しい順）</option><option value="addedAsc">観たいに入れた日（古い順）</option><option value="rel">公開日（新しい順）</option><option value="relAsc">公開日（古い順）</option></select></div>
+    <div class="bar"><select id="sortClip" aria-label="並び順" style="flex:1"><option value="added">観たいに入れた日（新しい順）</option><option value="addedAsc">観たいに入れた日（古い順）</option><option value="rel">公開日（新しい順）</option><option value="relAsc">公開日（古い順）</option><option value="title">タイトル（昇順）</option><option value="titleDesc">タイトル（降順）</option></select></div>
     <div class="grid" id="gClip"></div></section>
   <section id="v-log" hidden><div id="lLog"></div></section>
   <section id="v-stats" hidden>
@@ -229,7 +229,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dSet"><div class="sheet">
   <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
-  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-8</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-10</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <label for="sKey">TMDBのAPIキー</label>
   <input type="password" id="sKey" autocomplete="off">
   <div class="acts"><button class="btn" id="sKeySave">保存して確認</button></div>
@@ -378,14 +378,19 @@ function tile(m){const n=m.watches?.length||0,s=latestScore(m);
 function rSeen(seen){
   const q=norm($('#q').value),so=$('#sort').value;
   let l=seen.filter(m=>!q||[m.title,m.orig,m.director].some(x=>norm(x).includes(q)));
-  const k={recent:m=>latest(m)?.date||'',count:m=>m.watches.length,score:m=>latestScore(m)};
-  l.sort((a,b)=>so==='title'?a.title.localeCompare(b.title,'ja'):(k[so](b)>k[so](a)?1:k[so](b)<k[so](a)?-1:0));
+  const last=m=>latest(m)?.date||'',sc=latestScore,ttl=(a,b)=>a.title.localeCompare(b.title,'ja');
+  // 空の値（未評価・日付不明）はどちらの順でも最後
+  const cmp=(f,desc)=>(a,b)=>{const x=f(a),y=f(b),ex=!x,ey=!y;if(ex!==ey)return ex-ey;return (desc?(x<y)-(x>y):(x>y)-(x<y))||ttl(a,b)};
+  const by={recent:cmp(last,1),recentAsc:cmp(last,0),score:cmp(sc,1),scoreAsc:cmp(sc,0),count:cmp(m=>m.watches.length,1),
+    rel:cmp(relKey,1),relAsc:cmp(relKey,0),title:ttl,titleDesc:(a,b)=>ttl(b,a)}[so]||cmp(last,1);
+  l.sort(by);
   $('#gSeen').innerHTML=l.length?l.map(tile).join(''):(seen.length?'<div class="empty">該当する作品がありません</div>':'<div class="empty"><strong>まだ記録がありません</strong>右下の ＋ から観た映画を追加しましょう。<br>同じ作品をまた観たら、作品を開いて「もう一度観た」で何回でも記録できます。</div>');
 }
 const relKey=m=>m.release||(m.year?m.year+'-12-31':'');
 function rClip(all){const k=$('#sortClip').value,l=all.filter(m=>m.clip);
   const by={added:(a,b)=>(b.clipAt||0)-(a.clipAt||0),addedAsc:(a,b)=>(a.clipAt||0)-(b.clipAt||0),
-    rel:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(b).localeCompare(relKey(a)),relAsc:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(a).localeCompare(relKey(b))}[k];
+    rel:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(b).localeCompare(relKey(a)),relAsc:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(a).localeCompare(relKey(b)),
+    title:(a,b)=>a.title.localeCompare(b.title,'ja'),titleDesc:(a,b)=>b.title.localeCompare(a.title,'ja')}[k]||((a,b)=>(b.clipAt||0)-(a.clipAt||0));
   l.sort(by);
   $('#gClip').innerHTML=l.length?l.map(tile).join(''):'<div class="empty"><strong>観たい作品はまだありません</strong>右下の ＋ で追加先を「観たい」にして追加すると、ここに並びます。</div>'}
 function rLog(seen){
@@ -547,7 +552,9 @@ function importText(t){
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+view);render();scrollTo(0,0)});
-$('#q').oninput=render;$('#sort').onchange=render;
+$('#q').oninput=render;
+try{const v=localStorage.getItem('reelNote.sort');if(v&&$('#sort option[value="'+v+'"]'))$('#sort').value=v}catch(e){}
+$('#sort').onchange=()=>{try{localStorage.setItem('reelNote.sort',$('#sort').value)}catch(e){}render()};
 try{const v=localStorage.getItem('reelNote.sortClip');if(v)$('#sortClip').value=v}catch(e){}
 $('#sortClip').onchange=()=>{try{localStorage.setItem('reelNote.sortClip',$('#sortClip').value)}catch(e){}render()};
 $('#main').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)openMovie(t.dataset.id)});
