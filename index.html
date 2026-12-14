@@ -179,7 +179,9 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
     <div class="bar"><input type="search" id="q" placeholder="記録した作品を検索"><select id="sort" aria-label="並び順"><option value="recent">最近観た</option><option value="count">鑑賞回数</option><option value="score">スコア</option><option value="title">タイトル</option></select></div>
     <div class="grid" id="gSeen"></div>
   </section>
-  <section id="v-clip" hidden><div class="grid" id="gClip"></div></section>
+  <section id="v-clip" hidden>
+    <div class="bar"><select id="sortClip" aria-label="並び順" style="flex:1"><option value="added">観たいに入れた日（新しい順）</option><option value="addedAsc">観たいに入れた日（古い順）</option><option value="rel">公開日（新しい順）</option><option value="relAsc">公開日（古い順）</option></select></div>
+    <div class="grid" id="gClip"></div></section>
   <section id="v-log" hidden><div id="lLog"></div></section>
   <section id="v-stats" hidden>
     <div class="chip" id="sYear" style="margin-bottom:14px"></div><div class="kpi" id="kpi"></div>
@@ -194,6 +196,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dAdd"><div class="sheet">
   <div class="sh"><h3>作品を追加</h3><button class="x" data-close aria-label="閉じる">×</button></div>
+  <div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span class="note">追加先</span><div class="chip" id="addTo" style="margin:0"><button type="button" data-to="seen">観た</button><button type="button" data-to="clip">観たい</button></div></div>
   <form id="fSearch" class="bar"><input type="search" id="sq" placeholder="タイトルの一部でもOK（例：ごじら）" autocomplete="off" enterkeyhint="search"><button class="btn">検索</button></form>
   <div id="sRes"></div>
   <details id="manual"><summary class="note" style="min-height:44px;display:flex;align-items:center">見つからないときは手入力</summary>
@@ -226,7 +229,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dSet"><div class="sheet">
   <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
-  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-5</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-7</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <label for="sKey">TMDBのAPIキー</label>
   <input type="password" id="sKey" autocomplete="off">
   <div class="acts"><button class="btn" id="sKeySave">保存して確認</button></div>
@@ -325,17 +328,17 @@ async function tmdbDetail(id){
   const dir=(d.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name);
   const co=(d.production_countries||[]).map(c=>region(c.iso_3166_1)).slice(0,3).join('・');
   return {tmdbId:d.id,title:d.title||d.original_title,orig:d.original_title&&d.original_title!==d.title?d.original_title:'',
-    year:d.release_date?+d.release_date.slice(0,4):'',director:dir.join('、'),
+    year:d.release_date?+d.release_date.slice(0,4):'',release:d.release_date||'',director:dir.join('、'),
     meta:[co,d.runtime?d.runtime+'分':''].filter(Boolean).join(' / '),
     genre:(d.genres||[]).map(g=>g.name).slice(0,3).join('、'),poster:d.poster_path||'',overview:d.overview||'',fetchedAt:Date.now()};
 }
 // TMDB利用規約1.C：TMDBから得た情報は6か月を超えてキャッシュしない。
 // 150日を過ぎたら取り直し、取り直せないまま180日を過ぎたらTMDB由来の情報を消す（題名とTMDBのIDは記録の識別のため残す）
-const TMDB_FIELDS=['orig','year','director','meta','genre','poster','overview'];
+const TMDB_FIELDS=['orig','year','release','director','meta','genre','poster','overview'];
 async function maintain(){
   // 先に取り直しを試し、それでも180日を超えたままの作品だけTMDB由来の情報を消す
   if(key){
-    const due=Object.values(movies).filter(m=>m.tmdbId&&(!m.fetchedAt||Date.now()-m.fetchedAt>150*DAY));
+    const due=Object.values(movies).filter(m=>m.tmdbId&&(!m.fetchedAt||Date.now()-m.fetchedAt>150*DAY||m.release===undefined));
     for(const m of due){try{await fillFromTmdb(m.id,true)}catch(e){if(e.code==='badkey'||e.code==='nokey')break}await sleep(300)}
   }
   const now=Date.now();let purged=0;
@@ -379,8 +382,12 @@ function rSeen(seen){
   l.sort((a,b)=>so==='title'?a.title.localeCompare(b.title,'ja'):(k[so](b)>k[so](a)?1:k[so](b)<k[so](a)?-1:0));
   $('#gSeen').innerHTML=l.length?l.map(tile).join(''):(seen.length?'<div class="empty">該当する作品がありません</div>':'<div class="empty"><strong>まだ記録がありません</strong>右下の ＋ から観た映画を追加しましょう。<br>同じ作品をまた観たら、作品を開いて「もう一度観た」で何回でも記録できます。</div>');
 }
-function rClip(all){const l=all.filter(m=>m.clip).sort((a,b)=>(b.clipAt||0)-(a.clipAt||0));
-  $('#gClip').innerHTML=l.length?l.map(tile).join(''):'<div class="empty"><strong>観たい作品はまだありません</strong>作品を開いて「観たい」を押すとここに並びます。</div>'}
+const relKey=m=>m.release||(m.year?m.year+'-12-31':'');
+function rClip(all){const k=$('#sortClip').value,l=all.filter(m=>m.clip);
+  const by={added:(a,b)=>(b.clipAt||0)-(a.clipAt||0),addedAsc:(a,b)=>(a.clipAt||0)-(b.clipAt||0),
+    rel:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(b).localeCompare(relKey(a)),relAsc:(a,b)=>(!relKey(a))-(!relKey(b))||relKey(a).localeCompare(relKey(b))}[k];
+  l.sort(by);
+  $('#gClip').innerHTML=l.length?l.map(tile).join(''):'<div class="empty"><strong>観たい作品はまだありません</strong>右下の ＋ で追加先を「観たい」にして追加すると、ここに並びます。</div>'}
 function rLog(seen){
   const ev=[];seen.forEach(m=>ws(m).forEach((w,i)=>ev.push({m,w,n:i+1})));
   ev.sort((a,b)=>b.w.date.localeCompare(a.w.date)||b.w.ts-a.w.ts);
@@ -483,11 +490,11 @@ function toast(msg,fn){undo=fn;$('#tMsg').textContent=msg;$('#tUndo').hidden=!fn
 async function addFromTmdb(r){
   const ex=Object.values(movies).find(m=>m.tmdbId===r.id);
   $('#dAdd').close();
-  if(ex){openMovie(ex.id);return}
+  if(ex){if(addTo==='clip'){clipExisting(ex);return}openMovie(ex.id);return}
   let info;
-  try{info=await tmdbDetail(r.id)}catch(e){info={tmdbId:r.id,title:r.title,orig:r.original_title!==r.title?r.original_title:'',year:r.release_date?+r.release_date.slice(0,4):'',poster:r.poster_path||'',overview:r.overview||'',director:'',meta:'',genre:'',fetchedAt:Date.now()};toast(errMsg(e))}
+  try{info=await tmdbDetail(r.id)}catch(e){info={tmdbId:r.id,title:r.title,orig:r.original_title!==r.title?r.original_title:'',year:r.release_date?+r.release_date.slice(0,4):'',release:r.release_date||'',poster:r.poster_path||'',overview:r.overview||'',director:'',meta:'',genre:'',fetchedAt:Date.now()};toast(errMsg(e))}
   const m={id:uid(),...info,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};
-  put(m);openMovie(m.id);openWatch(m.id);
+  put(m);afterAdd(m);
 }
 // refresh=true：期限前の取り直し。自分で編集した項目（manual）以外をTMDBの最新値で置き換える
 async function fillFromTmdb(id,refresh){
@@ -541,20 +548,27 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.da
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+view);render();scrollTo(0,0)});
 $('#q').oninput=render;$('#sort').onchange=render;
+try{const v=localStorage.getItem('reelNote.sortClip');if(v)$('#sortClip').value=v}catch(e){}
+$('#sortClip').onchange=()=>{try{localStorage.setItem('reelNote.sortClip',$('#sortClip').value)}catch(e){}render()};
 $('#main').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)openMovie(t.dataset.id)});
 $('#fab').onclick=()=>{$('#sq').value='';$('#sRes').innerHTML=key?'':'<p class="note">先にTMDBのAPIキーを入れると検索できます。手入力なら今すぐ追加できます。</p>';$('#manual').open=!key;$('#fMovie').reset();delete $('#fMovie').dataset.edit;$('#mSave').textContent='この内容で保存';$('#dAdd').showModal();setTimeout(()=>$('#sq').focus(),50)};
+let addTo='seen';const setAddTo=v=>{addTo=v;document.querySelectorAll('#addTo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.to===v))};
+$('#addTo').onclick=e=>{const b=e.target.closest('[data-to]');if(b)setAddTo(b.dataset.to)};
+$('#fab').addEventListener('click',()=>setAddTo(view==='clip'?'clip':'seen'));
+function clipExisting(m){if(m.clip){toast(`「${m.title}」はすでに観たいに入っています`);return}put({...m,clip:true,clipAt:Date.now()});toast(`「${m.title}」を観たいに追加しました`)}
+function afterAdd(m){if(addTo==='clip'){toast(`「${m.title}」を観たいに追加しました`);return}openMovie(m.id);openWatch(m.id)}
 document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 $('#fSearch').onsubmit=e=>{e.preventDefault();clearTimeout(sTimer);const q=$('#sq').value.trim();if(q){sCache.delete(norm(q));search(q)};$('#sq').blur()};
 $('#sq').oninput=()=>{const q=$('#sq').value.trim();clearTimeout(sTimer);$('#mTitle').value=q;if(!q){$('#sRes').innerHTML='';return}
   if(!key){showRes(q,[],'');return}sTimer=setTimeout(()=>search(q),350)};
 $('#sRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.id){$('#dAdd').close();openMovie(b.dataset.id)}else if(b.dataset.c!=null)addFromTmdb(show.last[+b.dataset.c])};
+  if(b.dataset.id){$('#dAdd').close();if(addTo==='clip')clipExisting(movies[b.dataset.id]);else openMovie(b.dataset.id)}else if(b.dataset.c!=null)addFromTmdb(show.last[+b.dataset.c])};
 $('#fMovie').onsubmit=e=>{e.preventDefault();
   const f={title:$('#mTitle').value.trim(),year:/^\d{4}$/.test($('#mYear').value)?+$('#mYear').value:'',director:$('#mDir').value.trim(),meta:$('#mMeta').value.trim(),genre:$('#mGenre').value.trim()};if(!f.title)return;
   $('#dAdd').close();
   if($('#fMovie').dataset.edit){delete $('#fMovie').dataset.edit;put({...movies[cur],...f,manual:true});return}
-  const m={id:uid(),...f,orig:'',poster:'',overview:'',clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m);openMovie(m.id);openWatch(m.id)};
+  const m={id:uid(),...f,orig:'',poster:'',overview:'',clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m);afterAdd(m)};
 $('#mvBody').onclick=async e=>{const m=movies[cur];if(!m)return;const t=e.target;
   if(t.id==='mAgain')openWatch(cur);
   else if(t.dataset.w)openWatch(cur,t.dataset.w);
