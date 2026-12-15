@@ -6,7 +6,7 @@
 
 ## 記録の保存先
 
-- **端末の中**：記録はブラウザのlocalStorageに保存され、電波がなくても記録できます。
+- **端末の中**：記録はブラウザのlocalStorageに保存され、電波がなくても記録できます。アプリ本体は `sw.js`（Service Worker）で端末に控えておくので、電波がない場所でもアプリを開けます。ネットにつながるときは、毎回最新のアプリ本体を読み込みます。
 - **クラウド（Googleでログインしたとき）**：Firebase（Cloud Firestore）に保存され、スマホ・PC・新しい端末で同じ記録を見たり編集したりできます。ほかの端末での変更は自動で反映されます。
   - ログインはFirebase AuthenticationのGoogleログインです。
   - 保存先は `users/{ユーザーID}/movies/{作品ID}` と `users/{ユーザーID}/meta/tmdb`（TMDBのAPIキー）です。
@@ -29,4 +29,4 @@ TMDBのデータはこのリポジトリには含まれていません。アプ�
 
 ## ファイル
 
-`index.html`、`manifest.webmanifest`、アイコン画像（`icon-180.png`、`icon-192.png`、`icon-512.png`）がアプリ本体です。
+`index.html`、`sw.js`、`manifest.webmanifest`、アイコン画像（`icon-180.png`、`icon-192.png`、`icon-512.png`）がアプリ本体です。

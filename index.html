@@ -285,7 +285,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
     <div class="acts"><button type="button" class="btn" id="bImpGo">読み込む</button></div>
   </div></details>
   <h2>このアプリについて</h2>
-  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-22</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-23</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
 </div></dialog>
@@ -662,7 +662,9 @@ function bakNoteUI(){const el=$('#bakNote');if(el)el.textContent=user?'ログイ
 $('#bKeyEdit').onclick=()=>{$('#keyView').hidden=true;$('#keyEdit').hidden=false;$('#sKeyMsg').textContent='';$('#sKey').focus()};
 $('#bKeyCancel').onclick=()=>{keyUI();$('#sKeyMsg').textContent=''};
 $('#bSet').onclick=()=>{acctUI();thUI();keyUI();bakNoteUI();$('#sKeyMsg').textContent='';['bakBox','howRestore','impBox','thBox','fillBox'].forEach(id=>$('#'+id).open=false);$('#dSet').showModal()};
-$('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
+$('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
+// 電波がなくても開けるように、アプリ本体を端末に控えておく（sw.js）
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 $('#sKeySave').onclick=async()=>{await setKey($('#sKey').value,$('#sKeyMsg'));if($('#sKeyMsg').textContent.startsWith('保存しました'))keyUI()};
 $('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filter(needsInfo).map(m=>m.id);
   if(!ids.length){toast('足りない情報はありません');return}
@@ -831,6 +833,7 @@ function onUser(u){
   },()=>{syncSt='err';acctUI()});
 }
 const AUTH_ERR={'auth/popup-blocked':'ログイン画面を開けませんでした。もう一度押してください','auth/unauthorized-domain':'このアドレスからのGoogleログインがFirebaseで許可されていません（承認済みドメインの設定が必要です）','auth/account-exists-with-different-credential':'このメールアドレスは別の方法で登録済みです。メールアドレスとパスワードでログインしてください','auth/operation-not-allowed':'Googleログインが有効になっていません（Firebaseの設定が必要です）','auth/invalid-credential':'メールアドレスかパスワードが違います','auth/wrong-password':'メールアドレスかパスワードが違います','auth/user-not-found':'メールアドレスかパスワードが違います','auth/email-already-in-use':'このメールアドレスはすでに登録されています。「ログイン」を押してください','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-email':'メールアドレスの形が正しくありません','auth/missing-password':'パスワードを入れてください','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度','auth/network-request-failed':'ネットにつながっていません'};
+addEventListener('offline',()=>acctUI());addEventListener('online',()=>{if(user&&syncSt==='err'){syncSt='ok';acctUI()}});
 function acctUI(){
   const box=$('#acct');if(!box)return;
   if(!FB_CONFIG){box.innerHTML='<p class="note">同期はまだ設定されていません。</p>';return}
@@ -838,6 +841,7 @@ function acctUI(){
     if(!$('#acGoogle'))box.innerHTML=`<p class="note">Googleでログインすると、記録とTMDBのAPIキーがクラウドに保存され、スマホ・PC・新しい端末で同じ記録を見たり編集したりできます。</p>
       <button type="button" class="btn" id="acGoogle" style="width:100%">Googleでログイン</button><p class="note" id="acMsg"></p>`;
     $('#acMsg').textContent=acctMsg;return}
+  if(!navigator.onLine&&syncSt!=='off')syncSt='err';
   const st={ok:'✓ 同期済み',sync:'同期中…',err:'クラウドにつながっていません。記録はこの端末に保存され、つながったときに送られます',off:''}[syncSt];
   box.innerHTML=`<p style="margin:0 0 4px"><b>${esc(user.email||'')}</b> でログイン中</p><p class="note" style="margin:0">${esc(st)}</p>
     <div class="danger" style="margin-top:14px"><button type="button" class="linkdel" id="acOut">ログアウト…</button></div>`;
