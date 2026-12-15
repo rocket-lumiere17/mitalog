@@ -245,7 +245,8 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dSet"><div class="sheet">
   <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
-  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-13</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-15</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <h2>アカウントと同期</h2><div id="acct"></div>
   <label for="sKey">TMDBのAPIキー</label>
   <input type="password" id="sKey" autocomplete="off">
   <div class="acts"><button class="btn" id="sKeySave">保存して確認</button></div>
@@ -299,8 +300,8 @@ let view='seen',cur=null,editW=null,undo=null;
 // ---------- storage ----------
 function load(){try{movies=JSON.parse(localStorage.getItem(LS)||'{}').movies||{}}catch(e){movies={}}try{key=localStorage.getItem(LSK)||''}catch(e){}}
 function save(){try{localStorage.setItem(LS,JSON.stringify({v:1,movies}))}catch(e){toast('保存できませんでした。ブラウザの容量や設定を確認してください')}}
-function put(m){m.updated=Date.now();movies[m.id]=m;touch();save();render()}
-function del(id){delete movies[id];touch();save();render()}
+function put(m){m.updated=Date.now();movies[m.id]=m;touch();save();render();pushMovie(m)}
+function del(id){delete movies[id];touch();save();render();pushDel(id,Date.now())}
 try{navigator.storage?.persist?.()}catch(e){}
 
 // ---------- TMDB ----------
@@ -562,7 +563,7 @@ async function setKey(k,msgEl){
 const dump=()=>JSON.stringify({app:'mitaLog',v:1,exported:today(),movies:Object.values(movies)});
 function importText(t){
   const j=JSON.parse(t);const l=(Array.isArray(j)?j:j.movies||[]).filter(m=>m&&m.id&&m.title&&Array.isArray(m.watches));
-  l.forEach(m=>{const o=movies[m.id];if(!o||(m.updated||0)>=(o.updated||0))movies[m.id]=m});save();render();return l.length;
+  l.forEach(m=>{const o=movies[m.id];if(!o||(m.updated||0)>=(o.updated||0))movies[m.id]=m});save();render();l.forEach(m=>pushMovie(movies[m.id]));return l.length;
 }
 
 // ---------- events ----------
@@ -631,7 +632,7 @@ $('#wDel').onclick=()=>{if(!confirm(movies[cur].watches.length>1?'この回の�
   toast(last?'この回の記録を削除しました。鑑賞記録がなくなったので「観たい」に戻しました':'この回の記録を削除しました',()=>put(before))};
 $('#tUndo').onclick=()=>{undo&&undo();undo=null;$('#toast').hidden=true};
 $('#obSave').onclick=()=>setKey($('#obKey').value,$('#obMsg'));
-$('#bSet').onclick=()=>{$('#sKey').value=key;$('#sKeyMsg').textContent=key?'保存済みです':'';$('#dSet').showModal()};
+$('#bSet').onclick=()=>{acctUI();$('#sKey').value=key;$('#sKeyMsg').textContent=key?'保存済みです':'';$('#dSet').showModal()};
 $('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
 $('#sKeySave').onclick=()=>setKey($('#sKey').value,$('#sKeyMsg'));
 $('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filter(needsInfo).map(m=>m.id);
@@ -650,7 +651,7 @@ async function backup(){
 function bakState(n){
   const now=Date.now(),days=bak.at?Math.floor((now-bak.at)/DAY):null,changed=!bak.at||(bak.chg||0)>bak.at;
   $('#bakLast').textContent=bak.at?`最後のバックアップ：${new Date(bak.at).toLocaleDateString('ja-JP')}（${days}日前）${changed?'。そのあとに記録した分はまだバックアップされていません':''}`:'まだ一度もバックアップしていません。';
-  const due=n>0&&changed&&(bak.snooze||0)<now&&(!bak.at?n>=3:days>=14);
+  const due=!user&&n>0&&changed&&(bak.snooze||0)<now&&(!bak.at?n>=3:days>=14);
   $('#bakCard').hidden=!due;
   if(due)$('#bakMsg').textContent=(bak.at?`最後のバックアップから${days}日たっています。`:'記録はまだこのスマホの中にしかありません。')+'ホーム画面のアイコンを消したり機種変更したりすると記録が消えるので、iCloud Driveなどに保存しておきましょう。';
 }
@@ -743,7 +744,86 @@ $('#pvBody').addEventListener('click',e=>{const t=e.target;if(!pvInfo||!(t.id===
   if(!m){m={id:uid(),...pvInfo,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m)}
   openMovie(m.id);openWatch(m.id)});
 
-load();render();loadConfig();maintain();
+// ---------- 端末間の同期（Firebase：Authentication＋Cloud Firestore） ----------
+// 下の値はFirebaseの「ウェブアプリの設定」。公開してよい値（守りはFirestoreのセキュリティルール）
+const FB_CONFIG={apiKey:"AIzaSyCNwzD74C_Ba_eRqH3CV5NnixV1MvMUfC0",authDomain:"mitalog-dd753.firebaseapp.com",projectId:"mitalog-dd753",storageBucket:"mitalog-dd753.firebasestorage.app",messagingSenderId:"365421486943",appId:"1:365421486943:web:15a11a58adbbd54a2fccea"};
+const FB_VER='13.5.1',LSD='reelNote.del';
+let fb=null,user=null,unsub=null,syncSt='off',firstSnap=true,acctMsg='';
+const pend=()=>{try{return JSON.parse(localStorage.getItem(LSD)||'{}')}catch(e){return {}}};
+const setPend=o=>{try{localStorage.setItem(LSD,JSON.stringify(o))}catch(e){}};
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function fbLoad(){
+  if(fb)return fb;if(!FB_CONFIG)return null;
+  try{
+    const B=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [a,au,fs]=window.__fbMods||await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=a.initializeApp(FB_CONFIG);
+    fb={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+    au.onAuthStateChanged(fb.auth,onUser);
+  }catch(e){fb=null;syncSt='err';acctMsg='同期の仕組みを読み込めませんでした。ネット接続を確認してください';acctUI()}
+  return fb;
+}
+const mref=id=>fb.fs.doc(fb.db,'users',user.uid,'movies',id);
+function pushMovie(m){if(!user||!fb||!m)return;syncSt='sync';acctUI();
+  fb.fs.setDoc(mref(m.id),clean(m)).then(()=>{syncSt='ok';acctUI()}).catch(()=>{syncSt='err';acctUI()})}
+function pushDel(id,ts){const p=pend();p[id]=ts;setPend(p);if(!user||!fb)return;
+  fb.fs.setDoc(mref(id),{deleted:true,updated:ts}).then(()=>{const q=pend();delete q[id];setPend(q)}).catch(()=>{syncSt='err';acctUI()})}
+function onUser(u){
+  user=u;if(unsub){unsub();unsub=null}
+  if(!u){syncSt='off';acctUI();render();return}
+  syncSt='sync';firstSnap=true;acctUI();
+  unsub=fb.fs.onSnapshot(fb.fs.collection(fb.db,'users',u.uid,'movies'),snap=>{
+    const remote=new Map();let changed=false;const p=pend();
+    snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const id=ch.doc.id,d=ch.doc.data(),l=movies[id];remote.set(id,d);
+      if(p[id]&&!d.deleted)return; // この端末で消したものは、送るまで戻さない
+      if(d.deleted){if(l&&(l.updated||0)<=(d.updated||0)){delete movies[id];changed=true}}
+      else if(!l||(d.updated||0)>(l.updated||0)){movies[id]=d;changed=true}});
+    if(firstSnap){firstSnap=false;
+      Object.entries(p).forEach(([id,ts])=>pushDel(id,ts));
+      Object.values(movies).forEach(m=>{const r=remote.get(m.id);if(!r||(!r.deleted&&(m.updated||0)>(r.updated||0)))pushMovie(m)})}
+    if(changed){save();render()}
+    if(!snap.metadata.hasPendingWrites&&syncSt!=='err')syncSt='ok';acctUI();
+  },()=>{syncSt='err';acctUI()});
+}
+const AUTH_ERR={'auth/popup-blocked':'ログイン画面を開けませんでした。もう一度押してください','auth/unauthorized-domain':'このアドレスからのGoogleログインがFirebaseで許可されていません（承認済みドメインの設定が必要です）','auth/account-exists-with-different-credential':'このメールアドレスは別の方法で登録済みです。メールアドレスとパスワードでログインしてください','auth/operation-not-allowed':'Googleログインが有効になっていません（Firebaseの設定が必要です）','auth/invalid-credential':'メールアドレスかパスワードが違います','auth/wrong-password':'メールアドレスかパスワードが違います','auth/user-not-found':'メールアドレスかパスワードが違います','auth/email-already-in-use':'このメールアドレスはすでに登録されています。「ログイン」を押してください','auth/weak-password':'パスワードは6文字以上にしてください','auth/invalid-email':'メールアドレスの形が正しくありません','auth/missing-password':'パスワードを入れてください','auth/too-many-requests':'試行回数が多すぎます。しばらく待ってからもう一度','auth/network-request-failed':'ネットにつながっていません'};
+function acctUI(){
+  const box=$('#acct');if(!box)return;
+  if(!FB_CONFIG){box.innerHTML='<p class="note">同期はまだ設定されていません。</p>';return}
+  if(!user){
+    if(!$('#acEmail'))box.innerHTML=`<p class="note">ログインすると、記録がクラウドに保存され、スマホ・PC・新しい端末で同じ記録を見たり編集したりできます。</p>
+      <button type="button" class="btn ghost" id="acGoogle" style="width:100%">Googleでログイン</button>
+      <p class="note" style="text-align:center;margin:10px 0">または メールアドレスで</p>
+      <input type="email" id="acEmail" placeholder="メールアドレス" autocomplete="username" inputmode="email">
+      <input type="password" id="acPass" placeholder="パスワード（6文字以上）" autocomplete="current-password" style="margin-top:8px">
+      <div class="acts"><button type="button" class="btn ghost" id="acNew">新規登録</button><button type="button" class="btn" id="acIn">ログイン</button></div>
+      <button type="button" class="linkdel" id="acForgot">パスワードを忘れたとき</button><p class="note" id="acMsg"></p>`;
+    $('#acMsg').textContent=acctMsg;return}
+  const st={ok:'✓ 同期済み',sync:'同期中…',err:'クラウドにつながっていません。記録はこの端末に保存され、つながったときに送られます',off:''}[syncSt];
+  box.innerHTML=`<p style="margin:0 0 4px"><b>${esc(user.email||'')}</b> でログイン中</p><p class="note" style="margin:0">${esc(st)}</p>
+    <div class="danger" style="margin-top:14px"><button type="button" class="linkdel" id="acOut">ログアウト…</button></div>`;
+}
+// 画面を開く操作はタップの直後に同期で呼ぶ（Safariが別画面をブロックしないように）
+function googleIn(){
+  if(!fb){acctMsg='同期の仕組みを読み込み中です。少し待ってからもう一度押してください';acctUI();fbLoad();return}
+  const pr=fb.au.signInWithPopup(fb.auth,new fb.au.GoogleAuthProvider());acctMsg='Googleの画面でログインしてください…';acctUI();
+  pr.then(()=>{acctMsg='';toast('ログインしました。記録を同期しています')})
+    .catch(e=>{acctMsg=['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)?'':(AUTH_ERR[e.code]||'うまくいきませんでした（'+(e.code||e.message||'不明')+'）');acctUI()});
+}
+async function acctDo(kind){
+  const f=await fbLoad();if(!f)return;const em=$('#acEmail')?.value.trim(),pw=$('#acPass')?.value||'';
+  acctMsg=kind==='reset'?'送信中…':'確認中…';acctUI();
+  try{
+    if(kind==='in')await f.au.signInWithEmailAndPassword(f.auth,em,pw);
+    else if(kind==='new')await f.au.createUserWithEmailAndPassword(f.auth,em,pw);
+    else{if(!em)throw {code:'auth/invalid-email'};await f.au.sendPasswordResetEmail(f.auth,em);acctMsg='パスワード再設定のメールを送りました（迷惑メールフォルダも確認してください）';acctUI();return}
+    acctMsg='';toast(kind==='new'?'登録しました。この端末の記録をクラウドに保存しています':'ログインしました。記録を同期しています');
+  }catch(e){acctMsg=AUTH_ERR[e.code]||'うまくいきませんでした（'+(e.code||e.message||'不明')+'）';acctUI()}
+}
+$('#dSet').addEventListener('click',async e=>{const id=e.target.id;
+  if(id==='acGoogle')googleIn();if(id==='acIn')acctDo('in');if(id==='acNew')acctDo('new');if(id==='acForgot')acctDo('reset');
+  if(id==='acOut'&&confirm('ログアウトします。この端末の記録はそのまま残ります。よろしいですか？')){await fb.au.signOut(fb.auth);toast('ログアウトしました')}});
+
+load();render();loadConfig();maintain();if(FB_CONFIG)fbLoad();
 }
 </script>
 </body>
