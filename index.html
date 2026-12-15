@@ -266,9 +266,11 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   </div>
   <p class="note" id="sKeyMsg"></p>
   <h2>バックアップ</h2>
-  <p class="note" id="bakNote"></p><p class="note" id="bakLast"></p>
-  <div class="acts"><button type="button" class="btn ghost" id="bCopy">コピー</button><button type="button" class="btn" id="bDl">バックアップを保存</button></div>
-  <details class="pick" id="howRestore" style="margin-top:14px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">機種変更・アイコンを消したときの戻し方</span></summary><div class="pb" style="font-size:14px;line-height:1.7">
+  <details class="pick" id="bakBox"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">バックアップを保存する</span></summary><div class="pb">
+    <p class="note" id="bakNote" style="margin-top:0"></p><p class="note" id="bakLast"></p>
+    <div class="acts"><button type="button" class="btn ghost" id="bCopy">コピー</button><button type="button" class="btn" id="bDl">バックアップを保存</button></div>
+  </div></details>
+  <details class="pick" id="howRestore" style="margin-top:10px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">機種変更・アイコンを消したときの戻し方</span></summary><div class="pb" style="font-size:14px;line-height:1.7">
     <p style="margin:0 0 6px"><b>Googleでログインしている場合（おすすめ）</b></p>
     <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開く<br><span class="note">https://rocket-lumiere17.github.io/mitalog/</span></li><li>共有ボタン →「ホーム画面に追加」</li><li>ホーム画面の観たログを開き、歯車 →「Googleでログイン」</li><li>同じGoogleアカウントでログインすれば、記録とAPIキーが自動で戻ります</li></ol>
     <p class="note" style="margin:0 0 14px">電波のない場所で記録して、まだクラウドに送られていないうちにアイコンを消した分は戻りません。</p>
@@ -283,7 +285,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
     <div class="acts"><button type="button" class="btn" id="bImpGo">読み込む</button></div>
   </div></details>
   <h2>このアプリについて</h2>
-  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-20</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-22</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
 </div></dialog>
@@ -659,7 +661,7 @@ function keyUI(){const has=!!key;$('#keyView').hidden=!has;$('#keyEdit').hidden=
 function bakNoteUI(){const el=$('#bakNote');if(el)el.textContent=user?'ログイン中は、記録がクラウドに自動で保存されます。ここで保存するファイルは、念のための控えです。':'ログインしていないときは、記録はこの端末の中だけにあります。ホーム画面のアイコンを消すと記録も消えるので、ときどき「バックアップを保存」→「“ファイル”に保存」→「iCloud Drive」に保存してください。Googleでログインすれば、自動でクラウドに保存されます。'}
 $('#bKeyEdit').onclick=()=>{$('#keyView').hidden=true;$('#keyEdit').hidden=false;$('#sKeyMsg').textContent='';$('#sKey').focus()};
 $('#bKeyCancel').onclick=()=>{keyUI();$('#sKeyMsg').textContent=''};
-$('#bSet').onclick=()=>{acctUI();thUI();keyUI();bakNoteUI();$('#sKeyMsg').textContent='';['howRestore','impBox','thBox','fillBox'].forEach(id=>$('#'+id).open=false);$('#dSet').showModal()};
+$('#bSet').onclick=()=>{acctUI();thUI();keyUI();bakNoteUI();$('#sKeyMsg').textContent='';['bakBox','howRestore','impBox','thBox','fillBox'].forEach(id=>$('#'+id).open=false);$('#dSet').showModal()};
 $('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
 $('#sKeySave').onclick=async()=>{await setKey($('#sKey').value,$('#sKeyMsg'));if($('#sKeyMsg').textContent.startsWith('保存しました'))keyUI()};
 $('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filter(needsInfo).map(m=>m.id);
@@ -678,12 +680,14 @@ async function backup(){
 function bakState(n){
   const now=Date.now(),days=bak.at?Math.floor((now-bak.at)/DAY):null,changed=!bak.at||(bak.chg||0)>bak.at;
   $('#bakLast').textContent=bak.at?`最後のバックアップ：${new Date(bak.at).toLocaleDateString('ja-JP')}（${days}日前）${changed?'。そのあとに記録した分はまだバックアップされていません':''}`:'まだ一度もバックアップしていません。';
-  const due=!user&&n>0&&changed&&(bak.snooze||0)<now&&(!bak.at?n>=3:days>=14);
+  // ログイン中はクラウドに自動保存されるので、念のための控えを約2か月に1回だけ促す（最初の控えは記録が10回分たまってから）
+  const due=n>0&&changed&&(bak.snooze||0)<now&&(user?(!bak.at?n>=10:days>=60):(!bak.at?n>=3:days>=14));
   $('#bakCard').hidden=!due;
-  if(due)$('#bakMsg').textContent=(bak.at?`最後のバックアップから${days}日たっています。`:'記録はまだこのスマホの中にしかありません。')+'ホーム画面のアイコンを消したり機種変更したりすると記録が消えるので、iCloud Driveなどに保存しておきましょう。';
+  if(due&&user)$('#bakMsg').textContent=(bak.at?`最後の控えから${days}日たっています。`:'記録はクラウドに自動で保存されています。')+'念のため、ときどきファイルの控えもiCloud Driveなどに保存しておくと安心です（2か月に1回くらいで十分です）。';
+  else if(due)$('#bakMsg').textContent=(bak.at?`最後のバックアップから${days}日たっています。`:'記録はまだこのスマホの中にしかありません。')+'ホーム画面のアイコンを消したり機種変更したりすると記録が消えるので、iCloud Driveなどに保存しておきましょう。';
 }
 $('#bDl').onclick=backup;$('#bakGo').onclick=backup;
-$('#bakLater').onclick=()=>{putBak({snooze:Date.now()+3*DAY});render()};
+$('#bakLater').onclick=()=>{putBak({snooze:Date.now()+(user?14:3)*DAY});render()};
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast('コピーしました。メモアプリなどに貼って保管してください')}catch(e){$('#impTxt').value=dump();$('#impTxt').select();toast('下の欄のテキストを選択してコピーしてください')}};
 $('#impFile').onchange=async()=>{const f=$('#impFile').files[0];if(f)$('#impTxt').value=await f.text()};
 $('#bImpGo').onclick=()=>{let cnt=0;try{const j=JSON.parse($('#impTxt').value);cnt=(Array.isArray(j)?j:j.movies||[]).length}catch(e){toast('読み込めませんでした。中身を確認してください');return}
@@ -812,7 +816,7 @@ async function pullKey(){
 function onUser(u){
   user=u;if(unsub){unsub();unsub=null}
   if(!u){syncSt='off';acctUI();render();if($('#dSet').open){keyUI();bakNoteUI()}return}
-  syncSt='sync';firstSnap=true;acctUI();pullKey();if($('#dSet').open){keyUI();bakNoteUI()}
+  syncSt='sync';firstSnap=true;acctUI();pullKey();render();if($('#dSet').open){keyUI();bakNoteUI()}
   unsub=fb.fs.onSnapshot(fb.fs.collection(fb.db,'users',u.uid,'movies'),snap=>{
     const remote=new Map();let changed=false;const p=pend();
     snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const id=ch.doc.id,d=ch.doc.data(),l=movies[id];remote.set(id,d);
