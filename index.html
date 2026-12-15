@@ -134,8 +134,9 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 .note{font-size:13px;color:var(--sub)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .card h2{margin-top:0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#1a1114;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:20;font-size:14px;box-shadow:0 4px 14px rgb(0 0 0/.3);max-width:92vw}
-.toast button{background:var(--star);color:#1a1114;border:0;border-radius:999px;padding:6px 14px;font-weight:700}
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#1a1114;color:#fff;border-radius:999px;padding:5px 5px 5px 14px;display:flex;gap:8px;align-items:center;z-index:20;font-size:12.5px;line-height:1.4;border-radius:16px;box-shadow:0 3px 10px rgb(0 0 0/.25);max-width:min(88vw,420px)}
+.toast:has(#tUndo[hidden]){padding:7px 14px}#tMsg{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.toast button{background:var(--star);color:#1a1114;border:0;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;flex:none}
 .chip{display:flex;gap:6px;flex-wrap:wrap}
 #xMode{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}#xMode button{flex:none}
 .xf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xf select,.xf input{width:100%;min-width:0;box-sizing:border-box}
@@ -245,7 +246,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dSet"><div class="sheet">
   <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
-  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-15</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-17</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <h2>アカウントと同期</h2><div id="acct"></div>
   <label for="sKey">TMDBのAPIキー</label>
   <input type="password" id="sKey" autocomplete="off">
@@ -261,6 +262,10 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   <p class="note">記録はこのスマホの中だけに保存されています。ホーム画面のアイコンを消すと記録も消えます。機種変更やもしもに備えて、ときどきバックアップしてください。「バックアップを保存」を押して「“ファイル”に保存」→「iCloud Drive」を選ぶと、機種変更後も読み込めます。</p><p class="note" id="bakLast"></p>
   <div class="acts"><button class="btn" id="bDl">バックアップを保存</button><button class="btn ghost" id="bCopy">コピー</button></div>
   <details class="pick" id="howRestore" style="margin-top:14px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">機種変更・アイコンを消したときの戻し方</span></summary><div class="pb" style="font-size:14px;line-height:1.7">
+    <p style="margin:0 0 6px"><b>Googleでログインしている場合（おすすめ）</b></p>
+    <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開き、共有ボタン →「ホーム画面に追加」</li><li>ホーム画面の観たログを開き、「設定」→「Googleでログイン」</li><li>同じGoogleアカウントでログインすれば、記録とAPIキーが自動で戻ります</li></ol>
+    <p class="note" style="margin:0 0 12px">電波のない場所で記録して、まだ送られていないうちにアイコンを消した分は戻りません。下のバックアップは、ログインしていない場合や念のための控えに使えます。</p>
+    <p style="margin:0 0 6px"><b>ログインしていない場合：バックアップのファイルで戻す</b></p>
     <p style="margin:0 0 6px"><b>前もってやっておくこと</b></p>
     <ol style="margin:0 0 10px;padding-left:1.3em"><li>上の「バックアップを保存」を押し、「“ファイル”に保存」→「iCloud Drive」に保存する</li><li>記録を足したら、ときどき同じように保存する（新しいファイルほど新しい記録が入っています）</li></ol>
     <p style="margin:0 0 6px"><b>新しいiPhoneや、アイコンを消したあとに戻す</b></p>
@@ -509,7 +514,7 @@ $('#wDetail').addEventListener('input',e=>{if(e.target.id==='wWhere'){wd.where=e
 $('#wDetail').addEventListener('keydown',e=>{if(e.target.id==='wWhere'&&e.key==='Enter'){e.preventDefault();if($('#pSub'))$('#pSub').open=false}});
 const placeText=w=>[w.place,w.where,...(w.format||[])].filter(Boolean).join('・');
 function showScore(){const v=+$('#wScore').value;$('#wOut').textContent=v?v.toFixed(1):'-'}
-function toast(msg,fn){undo=fn;$('#tMsg').textContent=msg;$('#tUndo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},5000)}
+function toast(msg,fn){msg=String(msg).replace(/「([^」]{18})[^」]+」/,'「$1…」');undo=fn;$('#tMsg').textContent=msg;$('#tUndo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},5000)}
 async function addFromTmdb(r){
   const ex=Object.values(movies).find(m=>m.tmdbId===r.id);
   if($('#fMovie').dataset.edit||addTo!=='clip')$('#dAdd').close();
@@ -555,7 +560,7 @@ async function search(q){
 async function setKey(k,msgEl){
   k=k.trim();if(!k){msgEl.textContent='キーを入力してください';return}
   msgEl.textContent='確認中…';
-  try{await tmdb('/configuration',{},k);key=k;try{localStorage.setItem(LSK,k)}catch(e){}msgEl.textContent='保存しました。検索できます。';render();loadConfig(true)}
+  try{await tmdb('/configuration',{},k);key=k;try{localStorage.setItem(LSK,k)}catch(e){}pushKey(k);msgEl.textContent='保存しました。検索できます。';render();loadConfig(true)}
   catch(e){msgEl.textContent=errMsg(e)}
 }
 
@@ -588,20 +593,9 @@ $('#fSearch').onsubmit=e=>{e.preventDefault();clearTimeout(sTimer);const q=$('#s
 $('#sq').oninput=()=>{const q=$('#sq').value.trim();clearTimeout(sTimer);$('#mTitle').value=q;if(!q){$('#sRes').innerHTML='';return}
   if(!key){showRes(q,[],'');return}sTimer=setTimeout(()=>search(q),350)};
 $('#sRes').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(addTo==='clip'){clipFromResult(b);return}
+  if(addTo==='clip'){if(b.dataset.id)openMovie(b.dataset.id);else if(b.dataset.c!=null)xOpen(show.last[+b.dataset.c],b);return}
   if(b.dataset.id){$('#dAdd').close();openMovie(b.dataset.id)}else if(b.dataset.c!=null)addFromTmdb(show.last[+b.dataset.c])};
 // 観たいに入れるときは画面を閉じず、続けて検索・追加できるようにする
-async function clipFromResult(b){
-  const sp=b.querySelector('span');b.disabled=true;sp.textContent='追加中…';
-  let m=b.dataset.id?movies[b.dataset.id]:null,msg='✓ 観たいに追加しました';
-  try{
-    if(!m){const r=show.last[+b.dataset.c];m=byTmdb(r.id);
-      if(!m){let info;try{info=await tmdbDetail(r.id)}catch(e){info={tmdbId:r.id,title:r.title,orig:r.original_title!==r.title?r.original_title:'',year:r.release_date?+r.release_date.slice(0,4):'',release:r.release_date||'',poster:r.poster_path||'',overview:r.overview||'',director:'',meta:'',genre:'',fetchedAt:Date.now()}}
-        put({id:uid(),...info,clip:true,clipAt:Date.now(),watches:[],created:Date.now()});m=null}}
-    if(m){if(m.clip)msg='すでに観たいに入っています';else put({...m,clip:true,clipAt:Date.now()})}
-  }catch(e){msg='追加できませんでした';b.disabled=false}
-  sp.textContent=msg;b.classList.add('done');
-}
 $('#fMovie').onsubmit=e=>{e.preventDefault();
   const f={title:$('#mTitle').value.trim(),year:/^\d{4}$/.test($('#mYear').value)?+$('#mYear').value:'',director:$('#mDir').value.trim(),meta:$('#mMeta').value.trim(),genre:$('#mGenre').value.trim()};if(!f.title)return;
   if($('#fMovie').dataset.edit||addTo!=='clip')$('#dAdd').close();
@@ -725,8 +719,10 @@ $('#fx').onsubmit=e=>{e.preventDefault();clearTimeout(xTimer);const q=$('#xq').v
 $('#xq').oninput=()=>{clearTimeout(xTimer);const q=$('#xq').value.trim();xTimer=setTimeout(()=>{if(q)xSet({mode:'search',q});else if(X.mode==='search')xSet({mode:X.prev})},450)};
 $('#xMore').onclick=()=>xLoad(true);
 $('#xGrid').onclick=e=>{const b=e.target.closest('[data-x]');if(b)xOpen(X.items[+b.dataset.x])};
-async function xOpen(r){
-  const ex=byTmdb(r.id);if(ex){openMovie(ex.id);return}
+// from：観たいに入れる画面（追加画面）の検索結果から開いたときのボタン。作品情報を見てから「観たいに入れる」
+let pvFrom=null;
+async function xOpen(r,from){
+  pvFrom=from||null;const ex=byTmdb(r.id);if(ex){openMovie(ex.id);return}
   pvInfo=null;const yr=(r.release_date||'').slice(0,4);
   $('#pvBody').innerHTML=`<div class="sh"><h3>${esc(r.title)}</h3><button class="x" data-close aria-label="閉じる">×</button></div><div class="hero">${poster({poster_path:r.poster_path,title:r.title,release_date:r.release_date})}<div class="m">${yr?yr+'年':''}<br>読み込み中…</div></div>`;
   $('#dPrev').showModal();
@@ -736,11 +732,12 @@ async function xOpen(r){
   $('#pvBody').innerHTML=`<div class="sh"><h3>${esc(info.title)}</h3><button class="x" data-close aria-label="閉じる">×</button></div>
   <div class="hero">${poster(info)}<div class="m">${info.orig?esc(info.orig)+'<br>':''}${meta}</div></div>
   ${info.overview?`<p class="ov">${esc(info.overview)}</p>`:''}
-  <div class="acts"><button class="btn" id="pvSeen">観た記録をつける</button><button class="btn ghost" id="pvClip">観たい</button></div>`;
+  <div class="acts">${pvFrom?'<button class="btn" id="pvClip">観たいに入れる</button>':'<button class="btn" id="pvSeen">観た記録をつける</button><button class="btn ghost" id="pvClip">観たい</button>'}</div>`;
 }
 $('#pvBody').addEventListener('click',e=>{const t=e.target;if(!pvInfo||!(t.id==='pvSeen'||t.id==='pvClip'))return;
   let m=byTmdb(pvInfo.tmdbId);$('#dPrev').close();
-  if(t.id==='pvClip'){if(m)clipExisting(m);else{m={id:uid(),...pvInfo,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m);toast(`「${m.title}」を観たいに追加しました`)}return}
+  if(t.id==='pvClip'){if(m)clipExisting(m);else{m={id:uid(),...pvInfo,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m);toast(`「${m.title}」を観たいに追加しました`)}
+    if(pvFrom){pvFrom.classList.add('done');pvFrom.dataset.id=m.id;const sp=pvFrom.querySelector('span');if(sp)sp.textContent='✓ 観たいに追加しました'}return}
   if(!m){m={id:uid(),...pvInfo,clip:true,clipAt:Date.now(),watches:[],created:Date.now()};put(m)}
   openMovie(m.id);openWatch(m.id)});
 
@@ -768,10 +765,18 @@ function pushMovie(m){if(!user||!fb||!m)return;syncSt='sync';acctUI();
   fb.fs.setDoc(mref(m.id),clean(m)).then(()=>{syncSt='ok';acctUI()}).catch(()=>{syncSt='err';acctUI()})}
 function pushDel(id,ts){const p=pend();p[id]=ts;setPend(p);if(!user||!fb)return;
   fb.fs.setDoc(mref(id),{deleted:true,updated:ts}).then(()=>{const q=pend();delete q[id];setPend(q)}).catch(()=>{syncSt='err';acctUI()})}
+// TMDBのAPIキー：ログインした本人だけが読める users/{uid}/meta/tmdb に置く
+const kref=()=>fb.fs.doc(fb.db,'users',user.uid,'meta','tmdb');
+function pushKey(k){if(!user||!fb||!k)return;fb.fs.setDoc(kref(),{key:k,updated:Date.now()}).catch(()=>{})}
+async function pullKey(){
+  try{const d=await fb.fs.getDoc(kref());const r=d.exists()?d.data().key:'';
+    if(r&&!key){key=r;try{localStorage.setItem(LSK,r)}catch(e){}render();loadConfig(true);toast('TMDBのAPIキーをクラウドから読み込みました')}
+    else if(!r&&key)pushKey(key)}catch(e){}
+}
 function onUser(u){
   user=u;if(unsub){unsub();unsub=null}
   if(!u){syncSt='off';acctUI();render();return}
-  syncSt='sync';firstSnap=true;acctUI();
+  syncSt='sync';firstSnap=true;acctUI();pullKey();
   unsub=fb.fs.onSnapshot(fb.fs.collection(fb.db,'users',u.uid,'movies'),snap=>{
     const remote=new Map();let changed=false;const p=pend();
     snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const id=ch.doc.id,d=ch.doc.data(),l=movies[id];remote.set(id,d);
@@ -790,13 +795,8 @@ function acctUI(){
   const box=$('#acct');if(!box)return;
   if(!FB_CONFIG){box.innerHTML='<p class="note">同期はまだ設定されていません。</p>';return}
   if(!user){
-    if(!$('#acEmail'))box.innerHTML=`<p class="note">ログインすると、記録がクラウドに保存され、スマホ・PC・新しい端末で同じ記録を見たり編集したりできます。</p>
-      <button type="button" class="btn ghost" id="acGoogle" style="width:100%">Googleでログイン</button>
-      <p class="note" style="text-align:center;margin:10px 0">または メールアドレスで</p>
-      <input type="email" id="acEmail" placeholder="メールアドレス" autocomplete="username" inputmode="email">
-      <input type="password" id="acPass" placeholder="パスワード（6文字以上）" autocomplete="current-password" style="margin-top:8px">
-      <div class="acts"><button type="button" class="btn ghost" id="acNew">新規登録</button><button type="button" class="btn" id="acIn">ログイン</button></div>
-      <button type="button" class="linkdel" id="acForgot">パスワードを忘れたとき</button><p class="note" id="acMsg"></p>`;
+    if(!$('#acGoogle'))box.innerHTML=`<p class="note">Googleでログインすると、記録とTMDBのAPIキーがクラウドに保存され、スマホ・PC・新しい端末で同じ記録を見たり編集したりできます。</p>
+      <button type="button" class="btn" id="acGoogle" style="width:100%">Googleでログイン</button><p class="note" id="acMsg"></p>`;
     $('#acMsg').textContent=acctMsg;return}
   const st={ok:'✓ 同期済み',sync:'同期中…',err:'クラウドにつながっていません。記録はこの端末に保存され、つながったときに送られます',off:''}[syncSt];
   box.innerHTML=`<p style="margin:0 0 4px"><b>${esc(user.email||'')}</b> でログイン中</p><p class="note" style="margin:0">${esc(st)}</p>
@@ -809,18 +809,8 @@ function googleIn(){
   pr.then(()=>{acctMsg='';toast('ログインしました。記録を同期しています')})
     .catch(e=>{acctMsg=['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)?'':(AUTH_ERR[e.code]||'うまくいきませんでした（'+(e.code||e.message||'不明')+'）');acctUI()});
 }
-async function acctDo(kind){
-  const f=await fbLoad();if(!f)return;const em=$('#acEmail')?.value.trim(),pw=$('#acPass')?.value||'';
-  acctMsg=kind==='reset'?'送信中…':'確認中…';acctUI();
-  try{
-    if(kind==='in')await f.au.signInWithEmailAndPassword(f.auth,em,pw);
-    else if(kind==='new')await f.au.createUserWithEmailAndPassword(f.auth,em,pw);
-    else{if(!em)throw {code:'auth/invalid-email'};await f.au.sendPasswordResetEmail(f.auth,em);acctMsg='パスワード再設定のメールを送りました（迷惑メールフォルダも確認してください）';acctUI();return}
-    acctMsg='';toast(kind==='new'?'登録しました。この端末の記録をクラウドに保存しています':'ログインしました。記録を同期しています');
-  }catch(e){acctMsg=AUTH_ERR[e.code]||'うまくいきませんでした（'+(e.code||e.message||'不明')+'）';acctUI()}
-}
 $('#dSet').addEventListener('click',async e=>{const id=e.target.id;
-  if(id==='acGoogle')googleIn();if(id==='acIn')acctDo('in');if(id==='acNew')acctDo('new');if(id==='acForgot')acctDo('reset');
+  if(id==='acGoogle')googleIn();
   if(id==='acOut'&&confirm('ログアウトします。この端末の記録はそのまま残ります。よろしいですか？')){await fb.au.signOut(fb.auth);toast('ログアウトしました')}});
 
 load();render();loadConfig();maintain();if(FB_CONFIG)fbLoad();
