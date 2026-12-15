@@ -134,6 +134,8 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 .note{font-size:13px;color:var(--sub)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .card h2{margin-top:0}
+main>section.swL{animation:swL .22s ease-out}main>section.swR{animation:swR .22s ease-out}
+@keyframes swL{from{opacity:.3;transform:translateX(36px)}}@keyframes swR{from{opacity:.3;transform:translateX(-36px)}}
 #ptr{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;z-index:15;display:flex;gap:8px;align-items:center;background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;box-shadow:0 3px 10px rgb(0 0 0/.18);opacity:0;pointer-events:none;transform:translateY(-20px)}
 #ptr span{display:inline-block;transition:transform .15s;font-size:15px;line-height:1}#ptr.ready span{transform:rotate(180deg)}#ptr.busy span{animation:ptrSpin 1s linear infinite}
 @keyframes ptrSpin{to{transform:rotate(360deg)}}
@@ -288,7 +290,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
     <div class="acts"><button type="button" class="btn" id="bImpGo">読み込む</button></div>
   </div></details>
   <h2>このアプリについて</h2>
-  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-24</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-26</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
   <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
 </div></dialog>
@@ -668,16 +670,33 @@ $('#bSet').onclick=()=>{acctUI();thUI();keyUI();bakNoteUI();$('#sKeyMsg').textCo
 $('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{const r=await navigator.serviceWorker?.getRegistration();await r?.update();await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
 // 画面のいちばん上で下に引っぱって離すと、最新版を読み込み直す（「最新版に更新」と同じ）
 (()=>{const el=document.createElement('div');el.id='ptr';el.innerHTML='<span>↓</span><b>引っぱって更新</b>';document.body.append(el);
-  const TH=70,MAX=110;let y0=null,x0=0,d=0,busy=false;
-  const show=()=>{const top=document.querySelector('header').getBoundingClientRect().bottom;el.style.top=Math.max(top,0)+'px';
-    el.style.opacity=Math.min(d/TH,1);el.style.transform=`translateY(${d*0.6-20}px)`;el.classList.toggle('ready',d>=TH);
+  // DEAD：指がこれだけ動くまでは何も出さない（少しのスワイプでは出ない）。TH：離すと更新になる引っぱり量
+  const DEAD=28,TH=70,MAX=110;let y0=null,x0=0,d=0,busy=false,wd=0;
+  const paint=()=>{const top=document.querySelector('header').getBoundingClientRect().bottom;el.style.top=Math.max(top,0)+'px';
+    el.style.opacity=busy?1:Math.min(d/TH,1);el.style.transform=`translateY(${(busy?TH:d)*0.6-20}px)`;el.classList.toggle('ready',d>=TH);
     el.querySelector('b').textContent=busy?'更新中…':d>=TH?'離すと更新':'引っぱって更新'};
-  const hide=()=>{d=0;el.style.transition='opacity .2s,transform .2s';show();setTimeout(()=>el.style.transition='',200)};
-  addEventListener('touchstart',e=>{y0=null;if(busy||scrollY>0||e.touches.length>1||document.querySelector('dialog[open]'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0},{passive:true});
+  const hide=()=>{clearTimeout(wd);if(busy)return;d=0;el.style.transition='opacity .2s,transform .2s';paint();setTimeout(()=>el.style.transition='',200)};
+  // 指を離したことを取りこぼしても、動きが止まって少したてば必ず消す
+  const show=()=>{paint();clearTimeout(wd);wd=setTimeout(()=>{y0=null;hide()},1200)};
+  addEventListener('touchstart',e=>{y0=null;if(d)hide();if(busy||scrollY>0||e.touches.length>1||document.querySelector('dialog[open]'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
-    if(scrollY>0||dy<=0||(d===0&&dx>dy)){if(d)hide();y0=null;return}d=Math.min(dy*0.5,MAX);show()},{passive:true});
-  const end=()=>{if(y0==null)return;y0=null;if(d>=TH){busy=true;el.classList.add('busy');show();$('#bReload').click()}else hide()};
+    if(scrollY>0||dy<0||(dy<DEAD&&dx>dy)){y0=null;hide();return}
+    const nd=Math.min(Math.max(dy-DEAD,0)*0.5,MAX);if(nd!==d){d=nd;d?show():hide()}},{passive:true});
+  const end=()=>{const go=y0!=null&&d>=TH;y0=null;if(go){busy=true;clearTimeout(wd);el.classList.add('busy');paint();$('#bReload').click()}else hide()};
   addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',()=>{y0=null;hide()},{passive:true});
+  addEventListener('scroll',()=>{if(scrollY>0&&d)hide()},{passive:true});
+  document.addEventListener('visibilitychange',()=>{y0=null;hide()});
+})();
+// 左右にスワイプしてタブを移動する（左へ払うと右隣のタブ、右へ払うと左隣のタブ）
+(()=>{let x0=null,y0=0,t0=0;
+  const skip=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.matches?.('input,textarea,select,[contenteditable]'))return true;
+    const st=getComputedStyle(n);if(/(auto|scroll)/.test(st.overflowX)&&n.scrollWidth>n.clientWidth+2)return true}return false};
+  addEventListener('touchstart',e=>{x0=null;const t=e.touches[0];if(e.touches.length>1||document.querySelector('dialog[open]'))return;
+    if(t.clientX<24||t.clientX>innerWidth-24||skip(e.target))return;x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+  addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>700||document.querySelector('dialog[open]'))return;
+    const tabs=[...document.querySelectorAll('nav.tabs button')],i=tabs.findIndex(b=>b.dataset.v===view),j=i+(dx<0?1:-1);
+    if(j<0||j>=tabs.length)return;tabs[j].click();const sec=$('#v-'+tabs[j].dataset.v);if(sec){sec.classList.remove('swL','swR');void sec.offsetWidth;sec.classList.add(dx<0?'swL':'swR')}},{passive:true});
 })();
 // 電波がなくても開けるように、アプリ本体を端末に控えておく（sw.js）
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
