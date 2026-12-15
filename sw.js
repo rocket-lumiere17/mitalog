@@ -21,11 +21,14 @@ self.addEventListener('activate', e => {
 
 // ネット優先：成功したら控えを新しくする。失敗・時間切れなら控えを返す
 async function networkFirst(req, key) {
+  // 電波がないと分かっているときは、ネットに行かずに控えを使う
+  if (self.navigator && self.navigator.onLine === false) { const hit = await caches.match(key, { ignoreSearch: true }); if (hit) return hit; }
   const cache = await caches.open(CACHE);
   const net = fetch(req).then(res => {
     if (res.ok) cache.put(key, res.clone());
     return res;
   });
+  net.catch(() => {});
   const timer = new Promise(r => setTimeout(r, TIMEOUT));
   try {
     const res = await Promise.race([net, timer]);
