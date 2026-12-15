@@ -136,6 +136,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 .card h2{margin-top:0}
 .toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#1a1114;color:#fff;border-radius:999px;padding:5px 5px 5px 14px;display:flex;gap:8px;align-items:center;z-index:20;font-size:12.5px;line-height:1.4;border-radius:16px;box-shadow:0 3px 10px rgb(0 0 0/.25);max-width:min(88vw,420px)}
 .toast:has(#tUndo[hidden]){padding:7px 14px}#tMsg{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.thl label{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;margin:0;font-weight:400}.thl label:first-child{border-top:1px solid var(--line)}.thl input{width:20px;height:20px;flex:none;margin:0}.thl em{margin-left:auto;color:var(--sub);font-style:normal;font-size:13px;flex:none}.thl small{display:block;color:var(--sub);font-size:12px}
 .toast button{background:var(--star);color:#1a1114;border:0;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;flex:none}
 .chip{display:flex;gap:6px;flex-wrap:wrap}
 #xMode{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}#xMode button{flex:none}
@@ -177,7 +178,7 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
   <div class="card" id="bakCard" hidden><h2>バックアップしましょう</h2><p class="note" id="bakMsg"></p><div class="acts"><button class="btn" id="bakGo">今すぐ保存</button><button class="btn ghost" id="bakLater">あとで</button></div></div>
   <div class="card" id="onboard" hidden>
     <h2>はじめに：TMDBのAPIキーを入れてください</h2>
-    <p class="note">作品の検索とポスター表示に使います。キーはこのスマホの中だけに保存され、外部にはTMDBへの問い合わせ以外で送られません。TMDBにログインして「設定 → API」で確認できます。</p>
+    <p class="note">作品の検索とポスター表示に使います。キーはこの端末に保存されます（Googleでログインしている場合は、あなただけが読めるクラウドにも保存され、ほかの端末でも自動で使えます）。すでにほかの端末でログインして使っている場合は、歯車 →「Googleでログイン」でキーも戻ります。TMDBにログインして「設定 → API」で確認できます。</p>
     <input type="password" id="obKey" placeholder="APIキー（32文字）または読み取りアクセストークン" autocomplete="off">
     <div class="acts"><button class="btn" id="obSave">保存して確認</button></div>
     <p class="note" id="obMsg"></p>
@@ -246,37 +247,45 @@ label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
 
 <dialog id="dSet"><div class="sheet">
   <div class="sh"><h3>設定</h3><button class="x" data-close aria-label="閉じる">×</button></div>
-  <div class="acts" style="align-items:center;margin:0 0 6px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-17</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <h2 style="margin-top:4px">記録の整理</h2>
+  <details class="pick" id="thBox"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">映画館名をまとめる</span></summary><div class="pb">
+    <p class="note" style="margin-top:0">同じ映画館を別の名前で記録したときに、1つの名前にまとめます（例：「TOHO新宿」と「TOHOシネマズ新宿」）。スペースや全角・半角の違いは、ここで何もしなくても同じ映画館として数えています。</p>
+    <div id="thList" class="thl"></div>
+    <div id="thGo" hidden><label for="thKeep">まとめたあとの名前</label><select id="thKeep"></select><div class="acts"><button type="button" class="btn" id="thMerge">選んだ名前をまとめる</button></div></div>
+  </div></details>
+  <details class="pick" id="fillBox" style="margin-top:10px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">ポスターと作品情報を補う</span></summary><div class="pb">
+    <p class="note" style="margin-top:0">ポスターや監督などが入っていない作品を、TMDBからまとめて補います（以前のアプリから移した記録など）。</p>
+    <div class="acts"><button type="button" class="btn ghost" id="bFill">足りない情報をまとめて取得</button></div>
+  </div></details>
   <h2>アカウントと同期</h2><div id="acct"></div>
-  <label for="sKey">TMDBのAPIキー</label>
-  <input type="password" id="sKey" autocomplete="off">
-  <div class="acts"><button class="btn" id="sKeySave">保存して確認</button></div>
+  <h2>TMDBのAPIキー</h2>
+  <div id="keyView" class="acts" style="align-items:center;margin:0"><span class="note" id="keyState" style="flex:1;margin:0"></span><button type="button" class="btn ghost sm" id="bKeyEdit" style="flex:none;width:auto;padding:6px 16px">変更する</button></div>
+  <div id="keyEdit" hidden>
+    <input type="password" id="sKey" autocomplete="off" placeholder="APIキー（32文字）または読み取りアクセストークン">
+    <div class="acts"><button type="button" class="btn ghost" id="bKeyCancel">やめる</button><button type="button" class="btn" id="sKeySave">保存して確認</button></div>
+  </div>
   <p class="note" id="sKeyMsg"></p>
-  <h2>ポスターと作品情報</h2>
-  <p class="note">ポスターや監督などが入っていない作品を、TMDBからまとめて補います（以前のアプリから移した記録など）。</p>
-  <div class="acts"><button class="btn ghost" id="bFill">足りない情報をまとめて取得</button></div>
-  <h2>このアプリについて</h2>
-  <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
-  <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
   <h2>バックアップ</h2>
-  <p class="note">記録はこのスマホの中だけに保存されています。ホーム画面のアイコンを消すと記録も消えます。機種変更やもしもに備えて、ときどきバックアップしてください。「バックアップを保存」を押して「“ファイル”に保存」→「iCloud Drive」を選ぶと、機種変更後も読み込めます。</p><p class="note" id="bakLast"></p>
-  <div class="acts"><button class="btn" id="bDl">バックアップを保存</button><button class="btn ghost" id="bCopy">コピー</button></div>
+  <p class="note" id="bakNote"></p><p class="note" id="bakLast"></p>
+  <div class="acts"><button type="button" class="btn ghost" id="bCopy">コピー</button><button type="button" class="btn" id="bDl">バックアップを保存</button></div>
   <details class="pick" id="howRestore" style="margin-top:14px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">機種変更・アイコンを消したときの戻し方</span></summary><div class="pb" style="font-size:14px;line-height:1.7">
     <p style="margin:0 0 6px"><b>Googleでログインしている場合（おすすめ）</b></p>
-    <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開き、共有ボタン →「ホーム画面に追加」</li><li>ホーム画面の観たログを開き、「設定」→「Googleでログイン」</li><li>同じGoogleアカウントでログインすれば、記録とAPIキーが自動で戻ります</li></ol>
-    <p class="note" style="margin:0 0 12px">電波のない場所で記録して、まだ送られていないうちにアイコンを消した分は戻りません。下のバックアップは、ログインしていない場合や念のための控えに使えます。</p>
+    <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開く<br><span class="note">https://rocket-lumiere17.github.io/mitalog/</span></li><li>共有ボタン →「ホーム画面に追加」</li><li>ホーム画面の観たログを開き、歯車 →「Googleでログイン」</li><li>同じGoogleアカウントでログインすれば、記録とAPIキーが自動で戻ります</li></ol>
+    <p class="note" style="margin:0 0 14px">電波のない場所で記録して、まだクラウドに送られていないうちにアイコンを消した分は戻りません。</p>
     <p style="margin:0 0 6px"><b>ログインしていない場合：バックアップのファイルで戻す</b></p>
-    <p style="margin:0 0 6px"><b>前もってやっておくこと</b></p>
-    <ol style="margin:0 0 10px;padding-left:1.3em"><li>上の「バックアップを保存」を押し、「“ファイル”に保存」→「iCloud Drive」に保存する</li><li>記録を足したら、ときどき同じように保存する（新しいファイルほど新しい記録が入っています）</li></ol>
-    <p style="margin:0 0 6px"><b>新しいiPhoneや、アイコンを消したあとに戻す</b></p>
-    <ol style="margin:0 0 10px;padding-left:1.3em"><li>Safariで観たログのページを開く<br><span class="note">https://rocket-lumiere17.github.io/mitalog/</span></li><li>共有ボタン →「ホーム画面に追加」</li><li>ホーム画面のアイコンから開き、TMDBのAPIキーを入れる（キーはバックアップに入っていません）</li><li>歯車 →「読み込み」の「ファイルを選択」→ iCloud Driveのいちばん新しい <code>mitalog-backup-日付.json</code> を選ぶ</li><li>「読み込む」を押す。ポスターは自動で読み込み直されます</li></ol>
-    <p class="note" style="margin:0">同じiCloudアカウントでサインインしていれば、新しいiPhoneでもiCloud Driveのファイルが見えます。最後のバックアップより後の記録は戻りません。新しいiPhoneに移るまでは、古いiPhoneのアプリを消さないでください。</p>
+    <ol style="margin:0 0 10px;padding-left:1.3em"><li>前もって「バックアップを保存」→「“ファイル”に保存」→「iCloud Drive」に保存しておく（記録を足したら、ときどき保存し直す）</li><li>新しいiPhoneで、上と同じようにホーム画面に追加して開き、TMDBのAPIキーを入れる（キーはバックアップに入っていません）</li><li>歯車 →「バックアップから読み込む」→「ファイルを選択」で、iCloud Driveのいちばん新しい <code>mitalog-backup-日付.json</code> を選んで「読み込む」</li></ol>
+    <p class="note" style="margin:0">最後のバックアップより後の記録は戻りません。新しいiPhoneに移るまでは、古いiPhoneのアプリを消さないでください。</p>
   </div></details>
-  <h2>読み込み</h2>
-  <p class="note">バックアップのファイルかテキストを読み込みます。同じ作品は新しい方で上書きし、新しい作品は追加します。以前のリールノート（Claude版）でコピーしたテキストもそのまま読み込めます。</p>
-  <input type="file" id="impFile" accept=".json,application/json,text/plain">
-  <textarea id="impTxt" placeholder="またはテキストを貼り付け" style="margin-top:8px"></textarea>
-  <div class="acts"><button class="btn" id="bImpGo">読み込む</button></div>
+  <details class="pick" id="impBox" style="margin-top:10px"><summary><span style="flex:1;font-size:14px;color:var(--ink);font-weight:700">バックアップから読み込む</span></summary><div class="pb">
+    <p class="note" style="margin-top:0">バックアップのファイルかテキストを読み込みます。新しい作品は追加し、同じ作品はファイルの方が新しいときだけ置き換えます。以前のリールノート（Claude版）でコピーしたテキストも読み込めます。</p>
+    <input type="file" id="impFile" accept=".json,application/json,text/plain">
+    <textarea id="impTxt" placeholder="またはテキストを貼り付け" style="margin-top:8px"></textarea>
+    <div class="acts"><button type="button" class="btn" id="bImpGo">読み込む</button></div>
+  </div></details>
+  <h2>このアプリについて</h2>
+  <div class="acts" style="align-items:center;margin:0 0 10px"><span class="note" style="flex:1">バージョン：<b id="appVer">2026.12.15-20</b></span><button type="button" class="btn ghost sm" id="bReload">最新版に更新</button></div>
+  <div class="credit" style="text-align:left;margin-top:0"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB（The Movie Database）"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" onerror="this.replaceWith('TMDB')"></a><p>This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
+  <p class="note">観たログは個人用・非商用の映画記録アプリです。広告や課金はありません。作品データとポスター画像はTMDB（The Movie Database）から取得しています。TMDBの利用規約に従い、TMDBから得た作品情報は約5か月ごとに自動で取り直します。6か月を過ぎても取り直せなかった情報（ポスター・監督・あらすじなど）は自動で消します。題名とあなたの鑑賞記録は消えません。</p>
 </div></dialog>
 
 <div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tUndo">元に戻す</button></div>
@@ -443,7 +452,7 @@ function rStats(seen){
   else{$('#hMon').textContent=statY+'年 月別の鑑賞数';rows=Array.from({length:12},(_,i)=>[(i+1)+'月',ev.filter(x=>pd(x.w.date).m===i+1).length])}
   const mm=Math.max(1,...rows.map(r=>r[1]));
   $('#bMon').innerHTML=rows.map(([k,c])=>`<div><span>${k}</span><i style="width:${c/mm*100}%"></i><em>${c}</em></div>`).join('');
-  const bars=(place,el,none)=>{const c=new Map();ev.forEach(({w})=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)});const l=[...c].sort((a,b)=>b[1]-a[1]).slice(0,6),mx=l[0]?.[1]||1;$(el).innerHTML=l.length?l.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}回</em></div>`).join(''):`<p class="note">${none}</p>`};
+  const bars=(place,el,none)=>{const l=tally(ev.filter(({w})=>w.place===place&&w.where).map(({w})=>w.where)).slice(0,6).map(x=>[x.name,x.count]),mx=l[0]?.[1]||1;$(el).innerHTML=l.length?l.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}回</em></div>`).join(''):`<p class="note">${none}</p>`};
   bars('映画館','#bTh',statY==='all'?'映画館名を入れて記録するとここに並びます。':'この年の映画館の記録はありません。');
   bars('配信','#bSv',statY==='all'?'配信サービスを選んで記録するとここに並びます。':'この年の配信の記録はありません。');
 }
@@ -481,7 +490,12 @@ const SERVICES=['Netflix','Prime Video','U-NEXT','Disney+','Hulu','Apple TV+','A
 const FORMATS=['IMAX','Dolby Cinema','4DX','ScreenX','MX4D','字幕','吹替','応援上映'];
 const DETAIL_LABEL={'映画館':'映画館名','テレビ':'放送局・番組','DVD/BD':'メモ（購入・レンタルなど）','機内':'航空会社・便など','その他':'メモ'};
 let wd={where:'',format:[]};
-function used(place){const c=new Map();Object.values(movies).forEach(m=>(m.watches||[]).forEach(w=>{if(w.place===place&&w.where)c.set(w.where,(c.get(w.where)||0)+1)}));return [...c].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+// 映画館名などの表記揺れ：スペース・全角半角・大文字小文字の違いは同じ名前として数え、いちばん多い書き方で表示する
+const pk=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+function tally(names){const g=new Map();names.forEach(n=>{const k=pk(n);let e=g.get(k);if(!e)g.set(k,e={v:new Map(),c:0});e.c++;e.v.set(n,(e.v.get(n)||0)+1)});
+  return [...g.values()].map(e=>({name:[...e.v].sort((a,b)=>b[1]-a[1])[0][0],count:e.c,vars:[...e.v.keys()]})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'))}
+const wheres=place=>Object.values(movies).flatMap(m=>(m.watches||[]).filter(w=>w.place===place&&w.where).map(w=>w.where));
+function used(place){return tally(wheres(place)).map(x=>x.name)}
 const chipH=(list,on,attr)=>list.map(x=>`<button type="button" data-${attr}="${esc(x)}" aria-pressed="${on(x)}">${esc(x)}</button>`).join('');
 const pickH=(id,label,val,body,cls='')=>`<details class="pick" id="${id}"><summary><span>${label}</span><b class="${val?'':'none'}">${esc(val||'選択してください')}</b></summary><div class="pb ${cls}">${body}</div></details>`;
 function setPlace(p,keepOpen){
@@ -626,9 +640,28 @@ $('#wDel').onclick=()=>{if(!confirm(movies[cur].watches.length>1?'この回の�
   toast(last?'この回の記録を削除しました。鑑賞記録がなくなったので「観たい」に戻しました':'この回の記録を削除しました',()=>put(before))};
 $('#tUndo').onclick=()=>{undo&&undo();undo=null;$('#toast').hidden=true};
 $('#obSave').onclick=()=>setKey($('#obKey').value,$('#obMsg'));
-$('#bSet').onclick=()=>{acctUI();$('#sKey').value=key;$('#sKeyMsg').textContent=key?'保存済みです':'';$('#dSet').showModal()};
+let thG=[];
+function thUI(){thG=tally(wheres('映画館'));
+  $('#thList').innerHTML=thG.length?thG.map((g,i)=>`<label><input type="checkbox" data-th="${i}"><span>${esc(g.name)}${g.vars.length>1?`<small>${g.vars.filter(v=>v!==g.name).map(esc).join('、')} も含む</small>`:''}</span><em>${g.count}回</em></label>`).join(''):'<p class="note">映画館名を入れた記録はまだありません。</p>';
+  thPick()}
+function thPick(){const on=[...document.querySelectorAll('#thList [data-th]:checked')].map(c=>thG[+c.dataset.th]);$('#thGo').hidden=on.length<2;
+  if(on.length>=2){const cur=$('#thKeep').value;const names=on.map(g=>g.name);$('#thKeep').innerHTML=names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')}}
+$('#thList').addEventListener('change',thPick);
+$('#thMerge').onclick=()=>{const on=[...document.querySelectorAll('#thList [data-th]:checked')].map(c=>thG[+c.dataset.th]);const keep=$('#thKeep').value;if(on.length<2||!keep)return;
+  const ks=new Set(on.flatMap(g=>g.vars.map(pk)));const before=[];let n=0;
+  Object.values(movies).forEach(m=>{if((m.watches||[]).some(w=>w.place==='映画館'&&w.where!==keep&&ks.has(pk(w.where))))before.push(m)});
+  before.forEach(m=>m.watches.forEach(w=>{if(w.place==='映画館'&&w.where!==keep&&ks.has(pk(w.where)))n++}));
+  if(!n||!confirm(`${on.map(g=>'「'+g.name+'」').join('')}の記録${n}回分を、「${keep}」という名前にまとめます。よろしいですか？`))return;
+  before.forEach(m=>put({...m,watches:m.watches.map(w=>w.place==='映画館'&&ks.has(pk(w.where))?{...w,where:keep}:w)}));
+  thUI();toast(`映画館名を「${keep}」にまとめました`,()=>{before.forEach(m=>put({...m}));thUI()})};
+function keyUI(){const has=!!key;$('#keyView').hidden=!has;$('#keyEdit').hidden=has;$('#bKeyCancel').hidden=!has;$('#sKey').value='';
+  $('#keyState').textContent=has?`設定済み（末尾 ${key.slice(-4)}）${user?'・クラウドにも保存済み':''}`:'';}
+function bakNoteUI(){const el=$('#bakNote');if(el)el.textContent=user?'ログイン中は、記録がクラウドに自動で保存されます。ここで保存するファイルは、念のための控えです。':'ログインしていないときは、記録はこの端末の中だけにあります。ホーム画面のアイコンを消すと記録も消えるので、ときどき「バックアップを保存」→「“ファイル”に保存」→「iCloud Drive」に保存してください。Googleでログインすれば、自動でクラウドに保存されます。'}
+$('#bKeyEdit').onclick=()=>{$('#keyView').hidden=true;$('#keyEdit').hidden=false;$('#sKeyMsg').textContent='';$('#sKey').focus()};
+$('#bKeyCancel').onclick=()=>{keyUI();$('#sKeyMsg').textContent=''};
+$('#bSet').onclick=()=>{acctUI();thUI();keyUI();bakNoteUI();$('#sKeyMsg').textContent='';['howRestore','impBox','thBox','fillBox'].forEach(id=>$('#'+id).open=false);$('#dSet').showModal()};
 $('#bReload').onclick=async e=>{e.target.disabled=true;e.target.textContent='更新中…';try{await fetch(location.pathname,{cache:'reload'});await fetch('manifest.webmanifest',{cache:'reload'})}catch(_){}location.reload()};
-$('#sKeySave').onclick=()=>setKey($('#sKey').value,$('#sKeyMsg'));
+$('#sKeySave').onclick=async()=>{await setKey($('#sKey').value,$('#sKeyMsg'));if($('#sKeyMsg').textContent.startsWith('保存しました'))keyUI()};
 $('#bFill').onclick=async()=>{const b=$('#bFill'),ids=Object.values(movies).filter(needsInfo).map(m=>m.id);
   if(!ids.length){toast('足りない情報はありません');return}
   b.disabled=true;let ok=0;
@@ -653,7 +686,10 @@ $('#bDl').onclick=backup;$('#bakGo').onclick=backup;
 $('#bakLater').onclick=()=>{putBak({snooze:Date.now()+3*DAY});render()};
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast('コピーしました。メモアプリなどに貼って保管してください')}catch(e){$('#impTxt').value=dump();$('#impTxt').select();toast('下の欄のテキストを選択してコピーしてください')}};
 $('#impFile').onchange=async()=>{const f=$('#impFile').files[0];if(f)$('#impTxt').value=await f.text()};
-$('#bImpGo').onclick=()=>{try{const n=importText($('#impTxt').value);toast(n+'作品を読み込みました');$('#impTxt').value='';$('#impFile').value='';
+$('#bImpGo').onclick=()=>{let cnt=0;try{const j=JSON.parse($('#impTxt').value);cnt=(Array.isArray(j)?j:j.movies||[]).length}catch(e){toast('読み込めませんでした。中身を確認してください');return}
+  if(!cnt){toast('読み込める作品がありませんでした');return}
+  if(!confirm(`${cnt}作品を読み込みます。この端末にない作品は追加し、同じ作品はファイルの方が新しいときだけ置き換えます。よろしいですか？`))return;
+  try{const n=importText($('#impTxt').value);toast(n+'作品を読み込みました');$('#impTxt').value='';$('#impFile').value='';
   if(n&&key&&Object.values(movies).some(needsInfo))toast(n+'作品を読み込みました。ポスターは「足りない情報をまとめて取得」で入ります')}catch(e){toast('読み込めませんでした。中身を確認してください')}};
 
 // ---------- 探す（TMDBの一覧・検索・絞り込み。表示のたびに取得し、保存はしない） ----------
@@ -775,8 +811,8 @@ async function pullKey(){
 }
 function onUser(u){
   user=u;if(unsub){unsub();unsub=null}
-  if(!u){syncSt='off';acctUI();render();return}
-  syncSt='sync';firstSnap=true;acctUI();pullKey();
+  if(!u){syncSt='off';acctUI();render();if($('#dSet').open){keyUI();bakNoteUI()}return}
+  syncSt='sync';firstSnap=true;acctUI();pullKey();if($('#dSet').open){keyUI();bakNoteUI()}
   unsub=fb.fs.onSnapshot(fb.fs.collection(fb.db,'users',u.uid,'movies'),snap=>{
     const remote=new Map();let changed=false;const p=pend();
     snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const id=ch.doc.id,d=ch.doc.data(),l=movies[id];remote.set(id,d);
